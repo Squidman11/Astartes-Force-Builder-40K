@@ -47,7 +47,7 @@ function applyChapterTheme(chapterId) {
 }
 
 const chapterExclusiveUnits = {
-  ultramarines: ["guilliman", "calgar", "captain_titus", "tigris", "cato_sicarius", "victrix_guard"],
+  ultramarines: ["guilliman", "calgar", "captain_titus", "uriel_ventris", "wardens_ultramar", "tigris", "cato_sicarius", "victrix_guard"],
   imperial_fists: ["lysander", "tor_garadon"],
   salamanders: ["adrax_agatone"],
   raven_guard: ["aethon_shaan", "kayvaan_shrike"],
@@ -62,6 +62,8 @@ const chapterExclusiveUnits = {
 const unitInfo = {
   guilliman: "A named Ultramarines commander. His datasheet represents a powerful close-range combatant and army-support leader.",
   calgar: "An Ultramarines Chapter Master accompanied by Victrix Honour Guard; his roster entry includes his bodyguard models.",
+  uriel_ventris: "Ultramarines Epic Hero; his roster entry can be attached to eligible infantry units.",
+  wardens_ultramar: "Custom Ultramarines roster entry for the Wardens of Ultramar. Points value set to 115 as requested.",
   int_sq: "Battleline infantry for holding objectives.",
   ass_int: "Close-combat Battleline infantry suited to taking objectives.",
   hv_int: "Durable Gravis Battleline infantry.",
@@ -80,294 +82,6 @@ const unitInfo = {
   land_raider: "A heavily armoured transport."
 };
 
-const detachments = {
-  assault_brethren: {
-    name: "Assault Brethren",
-    enhancements: [
-      { name: "Furious Assault (Upgrade)", points: 10 },
-      { name: "Imperium's Sword", points: 20 }
-    ]
-  },
-  angelic_inheritors: {
-    name: "Angelic Inheritors",
-    chapter: "blood_angels",
-    enhancements: [
-      { name: "Blazing Icon", points: 20 },
-      { name: "Ordained Sacrifice", points: 25 },
-      { name: "Prescient Flash", points: 25 },
-      { name: "Unto Death", points: 15 }
-    ]
-  },
-  encarmine_speartip: {
-    name: "Encarmine Speartip",
-    chapter: "blood_angels",
-    enhancements: [
-      { name: "Angelic Executioner", points: 20 },
-      { name: "Shadow of Abomination", points: 15 }
-    ]
-  },
-  blade_of_ultramar: {
-    name: "Blade of Ultramar",
-    chapter: "ultramarines",
-    enhancements: [
-      { name: "Armour of Antoninus", points: 15 },
-      { name: "Oath of Macragge", points: 20 },
-      { name: "Student of the Codex", points: 20 },
-      { name: "Veteran of Behemoth", points: 20 }
-    ]
-  },
-  ceramite_sentinels: {
-    name: "Ceramite Sentinels",
-    chapter: "ultramarines",
-    enhancements: [
-      { name: "Castellum Omnivox", points: 10 },
-      { name: "Defensive Mastery", points: 10 },
-      { name: "Honour Indefatigable", points: 10 },
-      { name: "Spy-skull Data Link", points: 10 }
-    ]
-  },
-  champions_of_fenris: {
-    name: "Champions of Fenris",
-    chapter: "space_wolves",
-    enhancements: [
-      { name: "A Giant Amongst Giants", points: 15 },
-      { name: "Preyslayer", points: 15 }
-    ]
-  },
-  deathwatch_support: {
-    name: "Deathwatch Support",
-    enhancements: [{ name: "Beacon Angelis", points: 25 }]
-  },
-  darkflight_pursuit: {
-    name: "Darkflight Pursuit",
-    chapter: "dark_angels",
-    enhancements: [
-      { name: "Nightforged Battery (Upgrade)", points: 10 },
-      { name: "Thundercowl Turbines (Upgrade)", points: 15 }
-    ]
-  },
-  devastator_brethren: {
-    name: "Devastator Brethren",
-    enhancements: [
-      { name: "Honour of Vigilance", points: 20 },
-      { name: "Master-forged Firearms", points: 15 }
-    ]
-  },
-  forgefathers_seekers: {
-    name: "Forgefathers' Seekers",
-    chapter: "salamanders",
-    enhancements: [
-      { name: "Adamantine Mantle", points: 20 },
-      { name: "Forged in Battle", points: 25 },
-      { name: "Immolator", points: 20 },
-      { name: "War-tempered Artifice", points: 25 }
-    ]
-  },
-  gauntlet_task_force: {
-    name: "Gauntlet Task Force",
-    enhancements: [
-      { name: "Damocles-class Uplink", points: 15 },
-      { name: "Linebreaker Onslaught", points: 20 }
-    ]
-  },
-  gladius_task_force: {
-    name: "Gladius Task Force",
-    enhancements: [
-      { name: "Adept of the Codex", points: 20 },
-      { name: "Artificer Armour", points: 15 },
-      { name: "Fire Discipline", points: 30 },
-      { name: "Laurels of Triumph", points: 20 },
-      { name: "Standard of the Emperor Ascendant", points: 25 }
-    ]
-  },
-  gravis_linebreaker_force: {
-    name: "Gravis Linebreaker Force",
-    enhancements: [
-      { name: "Indefatigable Fortitude", points: 20 },
-      { name: "Relentless Advance", points: 20 }
-    ]
-  },
-  gravis_siege_force: {
-    name: "Gravis Siege Force",
-    enhancements: [
-      { name: "Immovable Conquerors (Upgrade)", points: 15 },
-      { name: "Narthecis Gauntlet", points: 20 }
-    ]
-  },
-  ironclad_champions: {
-    name: "Ironclad Champions",
-    enhancements: [
-      { name: "Artificer Sarcophagus (Upgrade)", points: 40 },
-      { name: "Venerable Champion (Aura) (Upgrade)", points: 30 }
-    ]
-  },
-  ironstorm_spearhead: {
-    name: "Ironstorm Spearhead",
-    chapter: "iron_hands",
-    enhancements: [
-      { name: "Gunnery Honours (Upgrade)", points: 15 },
-      { name: "Redoubtable Machine Spirit (Upgrade)", points: 25 }
-    ]
-  },
-  inner_circle_task_force: {
-    name: "Inner Circle Task Force",
-    chapter: "dark_angels",
-    enhancements: [
-      { name: "Champion of the Deathwing", points: 20 },
-      { name: "Singular Will", points: 20 }
-    ]
-  },
-  medusas_wrath: {
-    name: "Medusa's Wrath",
-    chapter: "iron_hands",
-    enhancements: [
-      { name: "Adept of the Omnissiah", points: 25 },
-      { name: "Master of the Machine War", points: 25 },
-      { name: "Target Augury Web", points: 30 },
-      { name: "The Flesh is Weak", points: 15 }
-    ]
-  },
-  fist_of_the_god_emperor: {
-    name: "Fist of the God-Emperor",
-    chapter: "black_templars",
-    enhancements: [
-      { name: "Oathbound Exemplar", points: 10 },
-      { name: "Righteous Fervour (Upgrade)", points: 15 }
-    ]
-  },
-  marshals_household: {
-    name: "Marshal's Household",
-    chapter: "black_templars",
-    enhancements: [
-      { name: "Fervent Exemplars (Upgrade)", points: 10 },
-      { name: "Inheritors of Sigismund (Upgrade)", points: 15 }
-    ]
-  },
-  phobos_shadow_force: {
-    name: "Phobos Shadow Force",
-    enhancements: [
-      { name: "Execute and Redeploy", points: 25 },
-      { name: "Venator Omni-auspex", points: 15 }
-    ]
-  },
-  phobos_shock_force: {
-    name: "Phobos Shock Force",
-    enhancements: [
-      { name: "Seal of Shrouding", points: 15 },
-      { name: "Venator Omni-auspex", points: 15 }
-    ]
-  },
-  shadowmark_talon: {
-    name: "Shadowmark Talon",
-    chapter: "raven_guard",
-    enhancements: [
-      { name: "Blackwing Shroud", points: 25 },
-      { name: "Coronal Susurrant", points: 30 },
-      { name: "Hunter's Instincts", points: 25 },
-      { name: "Umbral Raptor", points: 15 }
-    ]
-  },
-  spearpoint_task_force: {
-    name: "Spearpoint Task Force",
-    chapter: "white_scars",
-    enhancements: [
-      { name: "Chogorian Huntmaster (Upgrade)", points: 20 },
-      { name: "Hunter's Eye", points: 25 },
-      { name: "Spearpoint Paragon", points: 25 },
-      { name: "Stormseers' Wisdom", points: 15 }
-    ]
-  },
-  stormlance_task_force: {
-    name: "Stormlance Task Force",
-    enhancements: [
-      { name: "Auspex Triangulation Shrines (Upgrade)", points: 10 },
-      { name: "Supercharged Engines (Upgrade)", points: 10 }
-    ]
-  },
-  tactical_brethren: {
-    name: "Tactical Brethren",
-    enhancements: [
-      { name: "Laurels of Vigilance", points: 10 },
-      { name: "Tactical Insight", points: 15 }
-    ]
-  },
-  tacticus_attack_force: {
-    name: "Tacticus Attack Force",
-    enhancements: [
-      { name: "Martial Paragon", points: 10 },
-      { name: "Spearpoint War Leader", points: 15 }
-    ]
-  },
-  tacticus_firestorm_force: {
-    name: "Tacticus Firestorm Force",
-    enhancements: [
-      { name: "Cyber-familiar", points: 15 },
-      { name: "Tempered in Battle (Aura)", points: 10 }
-    ]
-  },
-  terminator_storm_force: {
-    name: "Terminator Storm Force",
-    enhancements: [
-      { name: "Champion of the First Company", points: 20 },
-      { name: "Corporeum Reliquary", points: 25 }
-    ]
-  },
-  vow_sworn_crusaders: {
-    name: "Vow-sworn Crusaders",
-    chapter: "black_templars",
-    enhancements: [
-      { name: "Augury Servo-host", points: 20 },
-      { name: "Consecrating Aura", points: 20 },
-      { name: "Incendiary Animus", points: 25 },
-      { name: "Zealous Vanguard", points: 25 }
-    ]
-  },
-  wrath_of_the_rock: {
-    name: "Wrath of the Rock",
-    chapter: "dark_angels",
-    enhancements: [
-      { name: "Ancient Weapons", points: 20 },
-      { name: "Deathwing Assault", points: 15 },
-      { name: "Lord of the Ravenwing", points: 15 },
-      { name: "Tempered in Battle (Aura)", points: 10 }
-    ]
-  }
-};
-
-const detachmentDescriptions = {
-  assault_brethren: "An aggressive close-combat force built to seize objectives through assault units and battlefield momentum.",
-  angelic_inheritors: "A Blood Angels force focused on elite warriors, heroic characters, and decisive assaults.",
-  encarmine_speartip: "A rapid Blood Angels strike force themed around Sanguinary Guard and concentrated jump-pack attacks.",
-  blade_of_ultramar: "An adaptable Ultramarines force that rewards coordinated units and flexible tactical responses.",
-  ceramite_sentinels: "An Ultramarines defensive force focused on holding ground and protecting key positions.",
-  champions_of_fenris: "A Space Wolves force centered on mighty champions and the elite warriors of the Wolf Guard.",
-  deathwatch_support: "A Deathwatch-themed force that brings specialist xenos-hunting support to the wider Space Marine army.",
-  darkflight_pursuit: "A Dark Angels fast-strike force built around the Ravenwing's speed, pursuit, and mobile firepower.",
-  devastator_brethren: "A ranged fire-support force focused on heavy weapons and methodical destruction of priority targets.",
-  forgefathers_seekers: "A Salamanders force themed around resilient warriors, flame weapons, and close-range firepower.",
-  gauntlet_task_force: "A forward-operating force suited to reconnaissance, screening, and taking control of exposed objectives.",
-  gladius_task_force: "A balanced all-round force with tactical flexibility for changing battlefield situations.",
-  gravis_linebreaker_force: "A durable Gravis-armoured force designed to advance steadily and break through enemy lines.",
-  gravis_siege_force: "A Gravis-heavy force focused on close-range firepower and grinding attacks against fortified positions.",
-  ironclad_champions: "A force built around venerable champions and heavily armoured war engines.",
-  ironstorm_spearhead: "An Iron Hands-style mechanised force focused on vehicles, durable fire support, and machine-led assaults.",
-  inner_circle_task_force: "A Dark Angels force centered on the Inner Circle and elite Deathwing warriors.",
-  medusas_wrath: "An Iron Hands force emphasizing relentless mechanised warfare and the strength of armoured units.",
-  fist_of_the_god_emperor: "A Black Templars force that brings zealous close-combat pressure and objective-taking assaults.",
-  marshals_household: "A Black Templars force led by its senior warriors, emphasizing disciplined crusader formations.",
-  phobos_shadow_force: "A stealth-oriented force using Phobos units for infiltration, disruption, and precision strikes.",
-  phobos_shock_force: "A Phobos force that turns forward deployment into sudden, close-range attacks.",
-  shadowmark_talon: "A Raven Guard force built around stealth, misdirection, and strikes from unexpected angles.",
-  spearpoint_task_force: "A White Scars force focused on speed, mounted warriors, and rapid attacks across the battlefield.",
-  stormlance_task_force: "A fast-moving force that rewards mobile units and aggressive assaults.",
-  tactical_brethren: "A flexible battleline force built around coordinated infantry and adaptable battlefield roles.",
-  tacticus_attack_force: "A Tacticus-armoured force geared toward direct assaults and mobile mid-board fighting.",
-  tacticus_firestorm_force: "A Tacticus force centered on close-range volleys and aggressive flame-heavy attacks.",
-  terminator_storm_force: "An elite Terminator force built to deploy into the heart of the battle and dominate key positions.",
-  vow_sworn_crusaders: "A Black Templars crusade force focused on unwavering vows, dedicated melee units, and relentless pressure.",
-  wrath_of_the_rock: "A Dark Angels force combining the chapter's elite traditions, especially its Terminator-armoured warriors."
-};
-
 let currentRoster = [];
 let currentRosterNotes = "";
 let selectedInstanceId = null;
@@ -380,7 +94,7 @@ let appDialogOnConfirm = null;
 let appDialogOnCancel = null;
 let appDialogReturnFocus = null;
 let activeRoleFilter = "all";
-let currentDetachment = "gladius_task_force";
+let selectedDetachments = ["gladius_task_force"];
 let currentChapter = "codex";
 let currentPointsLimit = 2000;
 
@@ -392,7 +106,10 @@ const searchBarEl = document.getElementById("searchBar");
 const ptsTotalEl = document.getElementById("ptsTotal");
 const unitTotalEl = document.getElementById("unitTotal");
 const importFileEl = document.getElementById("importFile");
-const detachmentSelectEl = document.getElementById("detachmentSelect");
+const selectedDetachmentListEl = document.getElementById("selectedDetachmentList");
+const detachmentBudgetEl = document.getElementById("detachmentBudget");
+const addDetachmentSelectEl = document.getElementById("addDetachmentSelect");
+const addDetachmentButtonEl = document.getElementById("addDetachmentButton");
 const detachmentInfoTitleEl = document.getElementById("detachmentInfoTitle");
 const detachmentInfoDescriptionEl = document.getElementById("detachmentInfoDescription");
 const chapterSelectEl = document.getElementById("chapterSelect");
@@ -436,10 +153,9 @@ function init() {
   });
   chapterSelectEl.value = currentChapter;
 
-  populateDetachmentOptions();
+  syncSelectedDetachments();
   syncGameModeControls();
   pointsLimitEl.textContent = currentPointsLimit;
-  updateDetachmentInfo();
   renderRoster();
   renderConfigurator();
   
@@ -481,7 +197,7 @@ function init() {
   document.getElementById("btnClearRoster").addEventListener("click", startNewRoster);
   document.getElementById("btnPrintRoster").addEventListener("click", () => window.print());
   importFileEl.addEventListener("change", importData);
-  detachmentSelectEl.addEventListener("change", changeDetachment);
+  addDetachmentButtonEl.addEventListener("click", addSelectedDetachment);
   chapterSelectEl.addEventListener("change", changeChapter);
   document.querySelectorAll(".game-mode-btn").forEach(button => {
     button.addEventListener("click", () => selectGameMode(button.dataset.limit));
@@ -508,7 +224,7 @@ function init() {
 function captureBuilderState() {
   return {
     chapter: currentChapter,
-    detachment: currentDetachment,
+    selectedDetachments: [...selectedDetachments],
     pointsLimit: currentPointsLimit,
     rosterNotes: currentRosterNotes,
     selectedInstanceId,
@@ -651,26 +367,32 @@ function finishTextEdit() {
 
 function restoreBuilderState(state) {
   currentChapter = state.chapter;
-  currentDetachment = state.detachment;
+  selectedDetachments = sanitizeSelectedDetachments(
+    state.selectedDetachments || [state.detachment || getDefaultDetachmentForChapter(currentChapter)],
+    currentChapter
+  );
   currentPointsLimit = state.pointsLimit;
   currentRosterNotes = state.rosterNotes;
-  currentRoster = state.units.map(item => ({
-    ...item,
-    enhancement: item.enhancement ? { ...item.enhancement } : null
-  }));
+  currentRoster = state.units.map(item => {
+    const enhancementDetachmentId = getEnhancementDetachmentId(item.enhancement);
+    return {
+      ...item,
+      enhancement: item.enhancement
+        ? { ...item.enhancement, detachmentId: enhancementDetachmentId }
+        : null
+    };
+  });
   sanitizeLeaderAttachments(currentRoster);
   selectedInstanceId = currentRoster.some(item => item.instanceId === state.selectedInstanceId)
     ? state.selectedInstanceId
     : currentRoster.length ? currentRoster[0].instanceId : null;
   chapterSelectEl.value = currentChapter;
   applyChapterTheme(currentChapter);
-  populateDetachmentOptions();
-  detachmentSelectEl.value = currentDetachment;
+  syncSelectedDetachments();
   customPointsLimitEl.value = String(currentPointsLimit);
   syncGameModeControls();
   pointsLimitEl.textContent = currentPointsLimit;
   rosterNotesEl.value = currentRosterNotes;
-  updateDetachmentInfo();
   renderRoster();
   renderConfigurator();
 }
@@ -876,10 +598,10 @@ function loadDraft() {
     currentChapter = Object.prototype.hasOwnProperty.call(chapters, draft.chapter)
       ? draft.chapter
       : "codex";
-    currentDetachment = Object.prototype.hasOwnProperty.call(detachments, draft.detachment) &&
-      isDetachmentAvailableForChapter(draft.detachment, currentChapter)
-      ? draft.detachment
-      : getDefaultDetachmentForChapter(currentChapter);
+    selectedDetachments = sanitizeSelectedDetachments(
+      draft.selectedDetachments || [draft.detachment || getDefaultDetachmentForChapter(currentChapter)],
+      currentChapter
+    );
     currentPointsLimit = Number.isSafeInteger(draft.pointsLimit) && draft.pointsLimit > 0
       ? draft.pointsLimit
       : 2000;
@@ -893,8 +615,10 @@ function loadDraft() {
 
       const canBeWarlord = unit.role === "HQ" || unit.canBeWarlord === true;
       const canTakeEnhancement = unit.role === "HQ" && !unit.isEpicHero;
-      const enhancement = canTakeEnhancement && savedItem.enhancement
-        ? detachments[currentDetachment].enhancements.find(option =>
+      const enhancementDetachmentId = getEnhancementDetachmentId(savedItem.enhancement);
+      const enhancement = canTakeEnhancement && savedItem.enhancement &&
+        selectedDetachments.includes(enhancementDetachmentId)
+        ? detachments[enhancementDetachmentId].enhancements.find(option =>
           option.name === savedItem.enhancement.name && !assignedEnhancements.has(option.name)
         )
         : null;
@@ -912,7 +636,9 @@ function loadDraft() {
         canTakeEnhancement,
         chapter: unit.chapter || null,
         isWarlord: canBeWarlord && savedItem.isWarlord === true,
-        enhancement: enhancement ? { ...enhancement } : null,
+        enhancement: enhancement
+          ? { ...enhancement, detachmentId: enhancementDetachmentId }
+          : null,
         notes: typeof savedItem.notes === "string" ? savedItem.notes : "",
         attachedToInstanceId: typeof savedItem.attachedToInstanceId === "string"
           ? savedItem.attachedToInstanceId
@@ -949,7 +675,7 @@ function saveDraft() {
     localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify({
       version: 1,
       chapter: currentChapter,
-      detachment: currentDetachment,
+      selectedDetachments,
       pointsLimit: currentPointsLimit,
       rosterNotes: currentRosterNotes,
       selectedInstanceId,
@@ -1074,29 +800,105 @@ function getDefaultDetachmentForChapter(chapterId) {
   return availableDetachment || "";
 }
 
-function populateDetachmentOptions() {
-  detachmentSelectEl.innerHTML = "";
-  const availableDetachments = Object.entries(detachments)
-    .filter(([id]) => isDetachmentAvailableForChapter(id, currentChapter));
-  availableDetachments.forEach(([id, detachment]) => {
-    const option = document.createElement("option");
-    option.value = id;
-    option.textContent = detachment.name;
-    detachmentSelectEl.appendChild(option);
+function getDetachmentPointsLimit() {
+  return currentPointsLimit <= 1000 ? 2 : 3;
+}
+
+function getDetachmentPointTotal(detachmentIds = selectedDetachments) {
+  return detachmentIds.reduce((total, id) => total + detachmentPointCosts[id], 0);
+}
+
+function sanitizeSelectedDetachments(detachmentIds, chapterId) {
+  const validDetachments = [];
+  (Array.isArray(detachmentIds) ? detachmentIds : []).forEach(id => {
+    if (
+      Object.prototype.hasOwnProperty.call(detachments, id) &&
+      isDetachmentAvailableForChapter(id, chapterId) &&
+      !validDetachments.includes(id)
+    ) {
+      validDetachments.push(id);
+    }
   });
-  if (!isDetachmentAvailableForChapter(currentDetachment, currentChapter)) {
-    currentDetachment = availableDetachments.length > 0 ? availableDetachments[0][0] : "";
+  return validDetachments;
+}
+
+function getEnhancementDetachmentId(enhancement) {
+  if (!enhancement) return "";
+  const savedDetachmentId = enhancement.detachmentId;
+  if (
+    selectedDetachments.includes(savedDetachmentId) &&
+    detachments[savedDetachmentId].enhancements.some(option => option.name === enhancement.name)
+  ) {
+    return savedDetachmentId;
   }
-  detachmentSelectEl.value = currentDetachment;
+  return selectedDetachments.find(id =>
+    detachments[id].enhancements.some(option => option.name === enhancement.name)
+  ) || "";
+}
+
+function syncSelectedDetachments() {
+  selectedDetachments = sanitizeSelectedDetachments(
+    selectedDetachments,
+    currentChapter
+  );
   updateDetachmentInfo();
+  renderDetachmentSelection();
+}
+
+function renderDetachmentSelection() {
+  const pointsLimit = getDetachmentPointsLimit();
+  const pointsUsed = getDetachmentPointTotal();
+  detachmentBudgetEl.textContent = pointsUsed + " / " + pointsLimit + " detachment points";
+  detachmentBudgetEl.classList.toggle("points-alert", pointsUsed > pointsLimit);
+  detachmentBudgetEl.classList.toggle("points-good", pointsUsed <= pointsLimit);
+
+  selectedDetachmentListEl.innerHTML = "";
+  selectedDetachments.forEach(id => {
+    const detachment = detachments[id];
+    if (!detachment) return;
+    const item = document.createElement("li");
+    const name = document.createElement("span");
+    name.textContent = detachment.name + " (" + detachmentPointCosts[id] + " DP)";
+    item.appendChild(name);
+    const removeButton = document.createElement("button");
+    removeButton.type = "button";
+    removeButton.textContent = "Remove";
+    removeButton.setAttribute("aria-label", "Remove " + detachment.name);
+    removeButton.addEventListener("click", () => removeSelectedDetachment(id));
+    item.appendChild(removeButton);
+    selectedDetachmentListEl.appendChild(item);
+  });
+
+  addDetachmentSelectEl.innerHTML = "";
+  addDetachmentSelectEl.add(new Option("Choose a detachment to add", ""));
+  const availableDetachments = Object.entries(detachments)
+    .filter(([id]) =>
+      isDetachmentAvailableForChapter(id, currentChapter) &&
+      !selectedDetachments.includes(id)
+    );
+  availableDetachments.forEach(([id, detachment]) => {
+    const option = new Option(
+      detachment.name + " (" + detachmentPointCosts[id] + " DP)",
+      id
+    );
+    option.disabled = pointsUsed + detachmentPointCosts[id] > pointsLimit;
+    addDetachmentSelectEl.add(option);
+  });
+  addDetachmentButtonEl.disabled = availableDetachments.length === 0;
+  if (availableDetachments.length > 0) {
+    addDetachmentButtonEl.disabled = !availableDetachments.some(([id]) =>
+      pointsUsed + detachmentPointCosts[id] <= pointsLimit
+    );
+  }
 }
 
 function updateDetachmentInfo() {
-  const detachment = detachments[currentDetachment];
-  detachmentInfoTitleEl.textContent = detachment ? detachment.name : "No detachment available";
-  detachmentInfoDescriptionEl.textContent = detachment
-    ? detachmentDescriptions[currentDetachment]
-    : "Select a chapter with an available detachment.";
+  detachmentInfoTitleEl.textContent = selectedDetachments.length
+    ? selectedDetachments.length + " selected"
+    : "None selected";
+  detachmentInfoDescriptionEl.textContent = selectedDetachments.length
+    ? selectedDetachments.map(id => detachments[id].name + ": " + detachmentDescriptions[id]).join(" ")
+    : "Add at least one detachment to build a roster.";
 }
 
 function isUnitAvailableForChapter(unitId, chapterId) {
@@ -1112,44 +914,57 @@ function isUnitAvailableForChapter(unitId, chapterId) {
 function changeChapter(event) {
   const nextChapter = event.target.value;
   const removedUnits = currentRoster.filter(item => !isUnitAvailableForChapter(item.unitId, nextChapter));
-  const nextDetachment = isDetachmentAvailableForChapter(currentDetachment, nextChapter)
-    ? currentDetachment
-    : getDefaultDetachmentForChapter(nextChapter);
-  const detachmentWillChange = nextDetachment !== currentDetachment;
+  const unavailableSelectedDetachments = selectedDetachments.filter(id =>
+    !isDetachmentAvailableForChapter(id, nextChapter)
+  );
+  const enhancementsFromUnavailableDetachments = currentRoster.filter(item =>
+    item.enhancement &&
+    !isDetachmentAvailableForChapter(
+      getEnhancementDetachmentId(item.enhancement),
+      nextChapter
+    )
+  );
   const changeDetails = [];
   if (removedUnits.length > 0) {
     changeDetails.push("remove " + removedUnits.length + " chapter-specific unit(s) unavailable in " + chapters[nextChapter]);
   }
-  if (detachmentWillChange && currentRoster.some(item => item.enhancement)) {
-    changeDetails.push("remove assigned enhancements because the current detachment is not available");
+  if (enhancementsFromUnavailableDetachments.length > 0) {
+    changeDetails.push("remove enhancements from detachments unavailable in " + chapters[nextChapter]);
+  }
+  if (unavailableSelectedDetachments.length > 0) {
+    changeDetails.push("remove " + unavailableSelectedDetachments.length + " detachment(s) unavailable in " + chapters[nextChapter]);
   }
   if (changeDetails.length > 0) {
     requestAppConfirmation(
       "Switching chapters will " + changeDetails.join(" and ") + ". Continue?",
       "Switch chapter",
-      () => applyChapterChange(nextChapter, nextDetachment, detachmentWillChange),
+      () => applyChapterChange(nextChapter),
       () => { chapterSelectEl.value = currentChapter; }
     );
     return;
   }
 
-  applyChapterChange(nextChapter, nextDetachment, detachmentWillChange);
+  applyChapterChange(nextChapter);
 }
 
-function applyChapterChange(nextChapter, nextDetachment, detachmentWillChange) {
+function applyChapterChange(nextChapter) {
   pushUndoSnapshot();
   currentChapter = nextChapter;
   applyChapterTheme(currentChapter);
-  if (detachmentWillChange) {
-    currentDetachment = nextDetachment;
-    updateDetachmentInfo();
-    currentRoster.forEach(item => {
+  currentRoster.forEach(item => {
+    if (
+      item.enhancement &&
+      !isDetachmentAvailableForChapter(
+        getEnhancementDetachmentId(item.enhancement),
+        currentChapter
+      )
+    ) {
       item.enhancement = null;
-    });
-  }
+    }
+  });
   currentRoster = currentRoster.filter(item => isUnitAvailableForChapter(item.unitId, currentChapter));
   sanitizeLeaderAttachments(currentRoster);
-  populateDetachmentOptions();
+  syncSelectedDetachments();
   if (!currentRoster.some(item => item.instanceId === selectedInstanceId)) {
     selectedInstanceId = currentRoster.length > 0 ? currentRoster[0].instanceId : null;
     pointsLimitEl.textContent = currentPointsLimit;
@@ -1203,7 +1018,64 @@ function syncGameModeControls() {
 
 function updatePointsDisplay() {
   pointsLimitEl.textContent = currentPointsLimit;
+  renderDetachmentSelection();
   renderRoster();
+}
+
+function addSelectedDetachment() {
+  const id = addDetachmentSelectEl.value;
+  if (
+    !id ||
+    !isDetachmentAvailableForChapter(id, currentChapter) ||
+    selectedDetachments.includes(id)
+  ) {
+    return;
+  }
+  const nextTotal = getDetachmentPointTotal() + detachmentPointCosts[id];
+  if (nextTotal > getDetachmentPointsLimit()) {
+    showInlineError("Adding " + detachments[id].name + " would exceed the " +
+      getDetachmentPointsLimit() + " detachment-point budget.");
+    return;
+  }
+  pushUndoSnapshot();
+  selectedDetachments.push(id);
+  syncSelectedDetachments();
+  renderRoster();
+}
+
+function removeSelectedDetachment(id) {
+  if (!selectedDetachments.includes(id)) return;
+  const assignedEnhancements = currentRoster.filter(item =>
+    item.enhancement && getEnhancementDetachmentId(item.enhancement) === id
+  );
+  if (assignedEnhancements.length > 0) {
+    requestAppConfirmation(
+      "Removing " + detachments[id].name + " will remove " + assignedEnhancements.length +
+        " assigned enhancement(s). Continue?",
+      "Remove detachment",
+      () => applyRemoveSelectedDetachment(id)
+    );
+    return;
+  }
+  applyRemoveSelectedDetachment(id);
+}
+
+function applyRemoveSelectedDetachment(id) {
+  if (!selectedDetachments.includes(id)) return;
+  pushUndoSnapshot();
+  selectedDetachments = selectedDetachments.filter(selectedId => selectedId !== id);
+  currentRoster.forEach(item => {
+    if (
+      item.enhancement &&
+      (item.enhancement.detachmentId === id ||
+        (!item.enhancement.detachmentId && getEnhancementDetachmentId(item.enhancement) === id))
+    ) {
+      item.enhancement = null;
+    }
+  });
+  syncSelectedDetachments();
+  renderRoster();
+  renderConfigurator();
 }
 
 function showInlineError(message) {
@@ -1320,42 +1192,21 @@ function updateWarlord(instanceId, isWarlord) {
   renderRelativeInfo(selectedItem);
 }
 
-function changeDetachment(event) {
-  const nextDetachment = event.target.value;
-  if (!isDetachmentAvailableForChapter(nextDetachment, currentChapter)) {
-    detachmentSelectEl.value = currentDetachment;
-    return;
-  }
-  if (currentRoster.some(item => item.enhancement)) {
-    requestAppConfirmation(
-      "Changing detachments will remove assigned enhancements. Continue?",
-      "Change detachment",
-      () => applyDetachmentChange(nextDetachment),
-      () => { detachmentSelectEl.value = currentDetachment; }
-    );
-    return;
-  }
-
-  applyDetachmentChange(nextDetachment);
-}
-
-function applyDetachmentChange(nextDetachment) {
-  pushUndoSnapshot();
-  currentDetachment = nextDetachment;
-  updateDetachmentInfo();
-  currentRoster.forEach(item => {
-    item.enhancement = null;
-  });
-  renderRoster();
-  renderConfigurator();
-}
-
-function updateEnhancement(instanceId, enhancementName) {
+function updateEnhancement(instanceId, enhancementValue) {
   const item = currentRoster.find(rosterItem => rosterItem.instanceId === instanceId);
   if (!item || !item.canTakeEnhancement) return;
 
-  const enhancement = detachments[currentDetachment].enhancements.find(option => option.name === enhancementName);
-  if (!enhancementName) {
+  const separatorIndex = enhancementValue.indexOf("::");
+  const enhancementDetachmentId = separatorIndex >= 0
+    ? enhancementValue.slice(0, separatorIndex)
+    : "";
+  const enhancementName = separatorIndex >= 0
+    ? enhancementValue.slice(separatorIndex + 2)
+    : "";
+  const enhancement = selectedDetachments.includes(enhancementDetachmentId)
+    ? detachments[enhancementDetachmentId].enhancements.find(option => option.name === enhancementName)
+    : null;
+  if (!enhancementValue) {
     if (!item.enhancement) return;
     pushUndoSnapshot();
     item.enhancement = null;
@@ -1378,7 +1229,7 @@ function updateEnhancement(instanceId, enhancementName) {
     return;
   } else {
     pushUndoSnapshot();
-    item.enhancement = { ...enhancement };
+    item.enhancement = { ...enhancement, detachmentId: enhancementDetachmentId };
   }
 
   renderRoster();
@@ -1401,6 +1252,9 @@ function renderRoster() {
       const itemTotal = item.points + enhancementPoints;
       totalPts += itemTotal;
       const isSelected = item.instanceId === selectedInstanceId;
+      const enhancementDetachment = item.enhancement
+        ? detachments[getEnhancementDetachmentId(item.enhancement)]
+        : null;
       const div = document.createElement("div");
       div.className = "roster-item" + (isSelected ? " selected" : "");
       div.dataset.instanceId = item.instanceId;
@@ -1409,7 +1263,8 @@ function renderRoster() {
       div.innerHTML = 
         '<h3>' + item.name + '</h3>' +
         (item.isWarlord ? '<span class="warlord-badge">WARLORD</span>' : '') +
-        (item.enhancement ? '<div class="enhancement-summary">' + item.enhancement.name + ' (+' + enhancementPoints + ' pts)</div>' : '') +
+        (item.enhancement ? '<div class="enhancement-summary">' + item.enhancement.name +
+          ' (+' + enhancementPoints + ' pts, ' + enhancementDetachment.name + ')</div>' : '') +
         '<div class="actions">' +
           '<span style="font-size: 0.8rem; font-weight:bold; align-self:center; color: var(--accent); margin-right:auto;">' + itemTotal + ' pts</span>' +
           (item.canBeWarlord ? '<label class="warlord-toggle"><input type="checkbox" class="warlord-checkbox"' + (item.isWarlord ? ' checked' : '') + '> Warlord</label>' : '') +
@@ -1462,7 +1317,7 @@ function renderRoster() {
     totalPts + " / " + currentPointsLimit + " pts";
   updateRosterRequirements(totalPts);
   printRosterMetaEl.textContent = chapters[currentChapter] + " | " +
-    detachments[currentDetachment].name + " | " + totalPts + " / " +
+    selectedDetachments.map(id => detachments[id].name).join(", ") + " | " + totalPts + " / " +
     currentPointsLimit + " points | " + currentRoster.length + " units";
   rosterNotesEl.value = currentRosterNotes;
   printRosterNotesEl.textContent = currentRosterNotes ? "Roster notes: " + currentRosterNotes : "";
@@ -1481,8 +1336,15 @@ function validateRoster(totalPoints = currentRoster.reduce(
       ? "Select an eligible unit as your Warlord."
       : "A roster must have exactly one Warlord.");
   }
+  if (selectedDetachments.length === 0) {
+    errors.push("Select at least one detachment.");
+  }
   if (totalPoints > currentPointsLimit) {
     errors.push("Army total exceeds the " + currentPointsLimit + " point limit.");
+  }
+  if (getDetachmentPointTotal() > getDetachmentPointsLimit()) {
+    errors.push("Detachment selection uses " + getDetachmentPointTotal() +
+      " points, exceeding the " + getDetachmentPointsLimit() + " point budget.");
   }
   return errors;
 }
@@ -1558,6 +1420,20 @@ function updateRosterRequirements(totalPoints) {
       ? "Points: " + totalPoints + " / " + currentPointsLimit + "."
       : "Points: " + totalPoints + " exceeds the " + currentPointsLimit + " limit.",
     totalPoints <= currentPointsLimit ? "check-pass" : "check-error"
+  );
+  const detachmentPoints = getDetachmentPointTotal();
+  const detachmentPointsLimit = getDetachmentPointsLimit();
+  addCheck(
+    detachmentPoints <= detachmentPointsLimit
+      ? "Detachments: " + detachmentPoints + " / " + detachmentPointsLimit + " points."
+      : "Detachments: " + detachmentPoints + " exceeds the " + detachmentPointsLimit + " point budget.",
+    detachmentPoints <= detachmentPointsLimit ? "check-pass" : "check-error"
+  );
+  addCheck(
+    selectedDetachments.length > 0
+      ? "Detachment selection: " + selectedDetachments.length + " selected."
+      : "Detachment selection: select at least one.",
+    selectedDetachments.length > 0 ? "check-pass" : "check-error"
   );
   addCheck(
     chapterWarnings.length === 0
@@ -1646,7 +1522,8 @@ function renderRelativeInfo(item) {
     addInfoText(
       relativeInfoContentEl,
       "p",
-      item.enhancement.points + " pts in " + detachments[currentDetachment].name +
+      item.enhancement.points + " pts in " +
+        detachments[getEnhancementDetachmentId(item.enhancement)].name +
         ". This is a character upgrade; consult the current detachment rules for its exact ability."
     );
   }
@@ -1675,15 +1552,27 @@ function renderConfigurator() {
     enhancementDiv.className = "enhancement-option";
 
     const enhancementLabel = document.createElement("label");
-    enhancementLabel.innerText = "ENHANCEMENT (" + detachments[currentDetachment].name.toUpperCase() + ")";
+    enhancementLabel.innerText = "ENHANCEMENT (SELECTED DETACHMENTS)";
 
     const enhancementSelect = document.createElement("select");
     enhancementSelect.setAttribute("aria-label", "Enhancement");
     enhancementSelect.add(new Option("No enhancement", ""));
-    detachments[currentDetachment].enhancements.forEach(enhancement => {
-      const option = new Option(enhancement.name + " (+" + enhancement.points + " pts)", enhancement.name);
-      option.selected = activeItem.enhancement && activeItem.enhancement.name === enhancement.name;
-      enhancementSelect.add(option);
+    selectedDetachments.forEach(detachmentId => {
+      const detachment = detachments[detachmentId];
+      const group = document.createElement("optgroup");
+      group.label = detachment.name;
+      detachment.enhancements.forEach(enhancement => {
+        const value = detachmentId + "::" + enhancement.name;
+        const option = new Option(
+          enhancement.name + " (+" + enhancement.points + " pts)",
+          value
+        );
+        option.selected = activeItem.enhancement &&
+          getEnhancementDetachmentId(activeItem.enhancement) === detachmentId &&
+          activeItem.enhancement.name === enhancement.name;
+        group.appendChild(option);
+      });
+      enhancementSelect.appendChild(group);
     });
     enhancementSelect.addEventListener("change", event => updateEnhancement(activeItem.instanceId, event.target.value));
 
@@ -1773,7 +1662,9 @@ function updateLeaderAttachment(leaderInstanceId, bodyguardInstanceId) {
 
 function startNewRoster() {
   const hasRosterState = currentRoster.length > 0 || currentRosterNotes || currentChapter !== "codex" ||
-    currentDetachment !== getDefaultDetachmentForChapter("codex") || currentPointsLimit !== 2000;
+    selectedDetachments.length !== 1 ||
+    selectedDetachments[0] !== getDefaultDetachmentForChapter("codex") ||
+    currentPointsLimit !== 2000;
   if (hasRosterState) {
     requestAppConfirmation(
       "Start a new roster? This will replace the current saved draft.",
@@ -1793,7 +1684,7 @@ function resetRoster(hasRosterState) {
   selectedInstanceId = null;
   draftRestoreFailed = false;
   currentChapter = "codex";
-  currentDetachment = getDefaultDetachmentForChapter(currentChapter);
+  selectedDetachments = [getDefaultDetachmentForChapter(currentChapter)];
   currentPointsLimit = 2000;
   searchBarEl.value = "";
   activeRoleFilter = "all";
@@ -1804,8 +1695,7 @@ function resetRoster(hasRosterState) {
   hideAddedUnitsEl.checked = false;
   chapterSelectEl.value = currentChapter;
   applyChapterTheme(currentChapter);
-  populateDetachmentOptions();
-  updateDetachmentInfo();
+  syncSelectedDetachments();
   customPointsLimitEl.value = "1500";
   syncGameModeControls();
   pointsLimitEl.textContent = currentPointsLimit;
@@ -1827,7 +1717,7 @@ function exportData(type) {
 
   if (type === 'json') {
     const exportRoster = {
-      detachment: currentDetachment,
+      selectedDetachments: [...selectedDetachments],
       chapter: currentChapter,
       pointsLimit: currentPointsLimit,
       rosterNotes: currentRosterNotes,
@@ -1853,7 +1743,11 @@ function exportData(type) {
     dlAnchorElem.click();
   } else {
     let textOutput = "=== ADEPTUS ASTARTES ROSTER ===\n";
-    textOutput += "Detachment: " + detachments[currentDetachment].name + "\n\n";
+    textOutput += "Detachments: " + selectedDetachments
+      .map(id => detachments[id].name + " (" + detachmentPointCosts[id] + " DP)")
+      .join(", ") + "\n";
+    textOutput += "Detachment points: " + getDetachmentPointTotal() + " / " +
+      getDetachmentPointsLimit() + "\n\n";
     textOutput += "Chapter: " + chapters[currentChapter] + "\n";
     textOutput += "Points limit: " + currentPointsLimit + "\n\n";
     let total = 0;
@@ -1862,7 +1756,8 @@ function exportData(type) {
       total += u.points + enhancementPoints;
       textOutput += (i+1) + ". " + u.name + (u.isWarlord ? " (Warlord)" : "") + " [" + (u.points + enhancementPoints) + " pts]\n";
       if (u.enhancement) {
-        textOutput += "   - Enhancement: " + u.enhancement.name + " (" + enhancementPoints + " pts)\n";
+        textOutput += "   - Enhancement: " + u.enhancement.name + " (" + enhancementPoints +
+          " pts, " + detachments[getEnhancementDetachmentId(u.enhancement)].name + ")\n";
       }
       if (u.attachedToInstanceId) {
         const bodyguard = currentRoster.find(item => item.instanceId === u.attachedToInstanceId);
@@ -1896,13 +1791,17 @@ function importData(event) {
         currentChapter = Object.prototype.hasOwnProperty.call(chapters, parsed.chapter) ? parsed.chapter : currentChapter;
         chapterSelectEl.value = currentChapter;
         applyChapterTheme(currentChapter);
-        currentDetachment = Object.prototype.hasOwnProperty.call(detachments, parsed.detachment) &&
+        const legacyDetachment = Object.prototype.hasOwnProperty.call(detachments, parsed.detachment) &&
           isDetachmentAvailableForChapter(parsed.detachment, currentChapter)
           ? parsed.detachment
-          : isDetachmentAvailableForChapter(currentDetachment, currentChapter)
-            ? currentDetachment
-            : getDefaultDetachmentForChapter(currentChapter);
-        populateDetachmentOptions();
+          : selectedDetachments[0] || getDefaultDetachmentForChapter(currentChapter);
+        selectedDetachments = sanitizeSelectedDetachments(
+          !Array.isArray(parsed) && Array.isArray(parsed.selectedDetachments)
+            ? parsed.selectedDetachments
+            : [legacyDetachment],
+          currentChapter
+        );
+        syncSelectedDetachments();
         if (!Array.isArray(parsed) && Number.isSafeInteger(parsed.pointsLimit) && parsed.pointsLimit > 0) {
           currentPointsLimit = parsed.pointsLimit;
           customPointsLimitEl.value = String(parsed.pointsLimit);
@@ -1918,8 +1817,12 @@ function importData(event) {
           const unit = masterUnits.find(unitOption => unitOption.id === item.unitId);
           const canBeWarlord = unit ? unit.role === "HQ" || unit.canBeWarlord === true : false;
           const canTakeEnhancement = Boolean(unit && unit.role === "HQ" && !unit.isEpicHero);
-          let enhancement = canTakeEnhancement && item.enhancement
-            ? detachments[currentDetachment].enhancements.find(option => option.name === item.enhancement.name) || null
+          const enhancementDetachmentId = getEnhancementDetachmentId(item.enhancement);
+          let enhancement = canTakeEnhancement && item.enhancement &&
+            selectedDetachments.includes(enhancementDetachmentId)
+            ? detachments[enhancementDetachmentId].enhancements.find(option =>
+              option.name === item.enhancement.name
+            ) || null
             : null;
           if (enhancement && (enhancementCount >= 3 || assignedEnhancements.has(enhancement.name))) {
             enhancement = null;
@@ -1937,7 +1840,9 @@ function importData(event) {
             canBeWarlord,
             canTakeEnhancement,
             chapter: unit && unit.chapter || null,
-            enhancement,
+            enhancement: enhancement
+              ? { ...enhancement, detachmentId: enhancementDetachmentId }
+              : null,
             isWarlord: canBeWarlord && item.isWarlord === true,
             notes: typeof item.notes === "string" ? item.notes : "",
             attachedToInstanceId: typeof item.attachedToInstanceId === "string"

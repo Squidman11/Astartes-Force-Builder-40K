@@ -2,6 +2,8 @@ const masterUnits = [
   { id: "guilliman", name: "Roboute Guilliman", role: "HQ", points: 415, isEpicHero: true },
   { id: "calgar", name: "Marneus Calgar", role: "HQ", points: 180, isEpicHero: true },
   { id: "captain_titus", name: "Captain Titus", role: "HQ", points: 115, isEpicHero: true },
+  { id: "uriel_ventris", name: "Uriel Ventris", role: "HQ", points: 95, isEpicHero: true, chapter: "ultramarines" },
+  { id: "wardens_ultramar", name: "Wardens of Ultramar", role: "Infantry", points: 115, chapter: "ultramarines" },
   { id: "cap", name: "Captain", role: "HQ", points: 90 },
   { id: "cap_gravis", name: "Captain in Gravis Armour", role: "HQ", points: 90 },
   { id: "cap_phobos", name: "Captain in Phobos Armour", role: "HQ", points: 75 },
@@ -35,7 +37,7 @@ const masterUnits = [
   { id: "aethon_shaan", name: "Aethon Shaan", role: "HQ", points: 105, isEpicHero: true },
   { id: "kayvaan_shrike", name: "Kayvaan Shrike", role: "HQ", points: 95, isEpicHero: true },
   { id: "cato_sicarius", name: "Cato Sicarius", role: "HQ", points: 115, isEpicHero: true },
-  { id: "kaius_konorius", name: "Kaius Konorius", role: "HQ", points: 100, isEpicHero: true },
+  { id: "kaius_konorius", name: "Kaius Konorius", role: "HQ", points: 100, isEpicHero: true, chapter: "ultramarines" },
   { id: "suboden_khan", name: "Suboden Khan", role: "HQ", points: 105, isEpicHero: true },
   { id: "victrix_guard", name: "Victrix Honour Guard", role: "Infantry", points: 120 },
   { id: "int_sq", name: "Intercessor Squad (5 models)", role: "Battleline", points: 85 },
@@ -205,6 +207,7 @@ const leaderEligibility = {
   techmarine: { bodyguardUnitIds: ["ass_int", "crusader_squad", "decimus_kill_team", "desolation", "fortis_kill_team", "int_sq", "sword_brethren"] },
   tigris: { bodyguardUnitIds: ["ass_int", "bg_vet", "crusader_squad", "deathwatch_veterans", "decimus_kill_team", "desolation", "fortis_kill_team", "inner_circle_companions", "int_sq", "ster_vet", "sword_brethren"] },
   tor_garadon: { bodyguardUnitIds: ["aggressors", "eradicators", "hv_int", "indomitor_kill_team"] },
+  uriel_ventris: { bodyguardUnitIds: ["ass_int", "bg_vet", "company_heroes", "int_sq", "ster_vet"] },
   ulrik_slayer: { bodyguardUnitIds: ["blood_claws", "grey_hunters", "wolf_guard_headtakers"] },
   vulkan_hestan: { bodyguardUnitIds: ["ass_int", "company_heroes", "infernus", "victrix_guard"] },
   watch_captain_artemis: { bodyguardUnitIds: ["deathwatch_veterans", "fortis_kill_team"] },
@@ -223,4 +226,328 @@ const leaderKeywordTypes = {
   chapterMaster: ["azrael", "calgar", "commander_dante", "helbrecht", "kayvaan_shrike"],
   lieutenant: ["lieutenant", "lieut_ph"],
   execrator: ["execrator"]
+};
+
+const detachments = {
+  assault_brethren: {
+    name: "Assault Brethren",
+    enhancements: [
+      { name: "Furious Assault (Upgrade)", points: 10 },
+      { name: "Imperium's Sword", points: 20 }
+    ]
+  },
+  angelic_inheritors: {
+    name: "Angelic Inheritors",
+    chapter: "blood_angels",
+    enhancements: [
+      { name: "Blazing Icon", points: 20 },
+      { name: "Ordained Sacrifice", points: 25 },
+      { name: "Prescient Flash", points: 25 },
+      { name: "Unto Death", points: 15 }
+    ]
+  },
+  encarmine_speartip: {
+    name: "Encarmine Speartip",
+    chapter: "blood_angels",
+    enhancements: [
+      { name: "Angelic Executioner", points: 20 },
+      { name: "Shadow of Abomination", points: 15 }
+    ]
+  },
+  blade_of_ultramar: {
+    name: "Blade of Ultramar",
+    chapter: "ultramarines",
+    enhancements: [
+      { name: "Armour of Antoninus", points: 15 },
+      { name: "Oath of Macragge", points: 20 },
+      { name: "Student of the Codex", points: 20 },
+      { name: "Veteran of Behemoth", points: 20 }
+    ]
+  },
+  ceramite_sentinels: {
+    name: "Ceramite Sentinels",
+    chapter: "ultramarines",
+    enhancements: [
+      { name: "Castellum Omnivox", points: 10 },
+      { name: "Defensive Mastery", points: 10 },
+      { name: "Honour Indefatigable", points: 10 },
+      { name: "Spy-skull Data Link", points: 10 }
+    ]
+  },
+  champions_of_fenris: {
+    name: "Champions of Fenris",
+    chapter: "space_wolves",
+    enhancements: [
+      { name: "A Giant Amongst Giants", points: 15 },
+      { name: "Preyslayer", points: 15 }
+    ]
+  },
+  deathwatch_support: {
+    name: "Deathwatch Support",
+    enhancements: [{ name: "Beacon Angelis", points: 25 }]
+  },
+  darkflight_pursuit: {
+    name: "Darkflight Pursuit",
+    chapter: "dark_angels",
+    enhancements: [
+      { name: "Nightforged Battery (Upgrade)", points: 10 },
+      { name: "Thundercowl Turbines (Upgrade)", points: 15 }
+    ]
+  },
+  devastator_brethren: {
+    name: "Devastator Brethren",
+    enhancements: [
+      { name: "Honour of Vigilance", points: 20 },
+      { name: "Master-forged Firearms", points: 15 }
+    ]
+  },
+  forgefathers_seekers: {
+    name: "Forgefathers' Seekers",
+    chapter: "salamanders",
+    enhancements: [
+      { name: "Adamantine Mantle", points: 20 },
+      { name: "Forged in Battle", points: 25 },
+      { name: "Immolator", points: 20 },
+      { name: "War-tempered Artifice", points: 25 }
+    ]
+  },
+  gauntlet_task_force: {
+    name: "Gauntlet Task Force",
+    enhancements: [
+      { name: "Damocles-class Uplink", points: 15 },
+      { name: "Linebreaker Onslaught", points: 20 }
+    ]
+  },
+  gladius_task_force: {
+    name: "Gladius Task Force",
+    enhancements: [
+      { name: "Adept of the Codex", points: 20 },
+      { name: "Artificer Armour", points: 15 },
+      { name: "Fire Discipline", points: 30 },
+      { name: "Laurels of Triumph", points: 20 },
+      { name: "Standard of the Emperor Ascendant", points: 25 }
+    ]
+  },
+  gravis_linebreaker_force: {
+    name: "Gravis Linebreaker Force",
+    enhancements: [
+      { name: "Indefatigable Fortitude", points: 20 },
+      { name: "Relentless Advance", points: 20 }
+    ]
+  },
+  gravis_siege_force: {
+    name: "Gravis Siege Force",
+    enhancements: [
+      { name: "Immovable Conquerors (Upgrade)", points: 15 },
+      { name: "Narthecis Gauntlet", points: 20 }
+    ]
+  },
+  ironclad_champions: {
+    name: "Ironclad Champions",
+    enhancements: [
+      { name: "Artificer Sarcophagus (Upgrade)", points: 40 },
+      { name: "Venerable Champion (Aura) (Upgrade)", points: 30 }
+    ]
+  },
+  ironstorm_spearhead: {
+    name: "Ironstorm Spearhead",
+    chapter: "iron_hands",
+    enhancements: [
+      { name: "Gunnery Honours (Upgrade)", points: 15 },
+      { name: "Redoubtable Machine Spirit (Upgrade)", points: 25 }
+    ]
+  },
+  inner_circle_task_force: {
+    name: "Inner Circle Task Force",
+    chapter: "dark_angels",
+    enhancements: [
+      { name: "Champion of the Deathwing", points: 20 },
+      { name: "Singular Will", points: 20 }
+    ]
+  },
+  medusas_wrath: {
+    name: "Medusa's Wrath",
+    chapter: "iron_hands",
+    enhancements: [
+      { name: "Adept of the Omnissiah", points: 25 },
+      { name: "Master of the Machine War", points: 25 },
+      { name: "Target Augury Web", points: 30 },
+      { name: "The Flesh is Weak", points: 15 }
+    ]
+  },
+  fist_of_the_god_emperor: {
+    name: "Fist of the God-Emperor",
+    chapter: "black_templars",
+    enhancements: [
+      { name: "Oathbound Exemplar", points: 10 },
+      { name: "Righteous Fervour (Upgrade)", points: 15 }
+    ]
+  },
+  marshals_household: {
+    name: "Marshal's Household",
+    chapter: "black_templars",
+    enhancements: [
+      { name: "Fervent Exemplars (Upgrade)", points: 10 },
+      { name: "Inheritors of Sigismund (Upgrade)", points: 15 }
+    ]
+  },
+  phobos_shadow_force: {
+    name: "Phobos Shadow Force",
+    enhancements: [
+      { name: "Execute and Redeploy", points: 25 },
+      { name: "Venator Omni-auspex", points: 15 }
+    ]
+  },
+  phobos_shock_force: {
+    name: "Phobos Shock Force",
+    enhancements: [
+      { name: "Seal of Shrouding", points: 15 },
+      { name: "Venator Omni-auspex", points: 15 }
+    ]
+  },
+  shadowmark_talon: {
+    name: "Shadowmark Talon",
+    chapter: "raven_guard",
+    enhancements: [
+      { name: "Blackwing Shroud", points: 25 },
+      { name: "Coronal Susurrant", points: 30 },
+      { name: "Hunter's Instincts", points: 25 },
+      { name: "Umbral Raptor", points: 15 }
+    ]
+  },
+  spearpoint_task_force: {
+    name: "Spearpoint Task Force",
+    chapter: "white_scars",
+    enhancements: [
+      { name: "Chogorian Huntmaster (Upgrade)", points: 20 },
+      { name: "Hunter's Eye", points: 25 },
+      { name: "Spearpoint Paragon", points: 25 },
+      { name: "Stormseers' Wisdom", points: 15 }
+    ]
+  },
+  stormlance_task_force: {
+    name: "Stormlance Task Force",
+    enhancements: [
+      { name: "Auspex Triangulation Shrines (Upgrade)", points: 10 },
+      { name: "Supercharged Engines (Upgrade)", points: 10 }
+    ]
+  },
+  tactical_brethren: {
+    name: "Tactical Brethren",
+    enhancements: [
+      { name: "Laurels of Vigilance", points: 10 },
+      { name: "Tactical Insight", points: 15 }
+    ]
+  },
+  tacticus_attack_force: {
+    name: "Tacticus Attack Force",
+    enhancements: [
+      { name: "Martial Paragon", points: 10 },
+      { name: "Spearpoint War Leader", points: 15 }
+    ]
+  },
+  tacticus_firestorm_force: {
+    name: "Tacticus Firestorm Force",
+    enhancements: [
+      { name: "Cyber-familiar", points: 15 },
+      { name: "Tempered in Battle (Aura)", points: 10 }
+    ]
+  },
+  terminator_storm_force: {
+    name: "Terminator Storm Force",
+    enhancements: [
+      { name: "Champion of the First Company", points: 20 },
+      { name: "Corporeum Reliquary", points: 25 }
+    ]
+  },
+  vow_sworn_crusaders: {
+    name: "Vow-sworn Crusaders",
+    chapter: "black_templars",
+    enhancements: [
+      { name: "Augury Servo-host", points: 20 },
+      { name: "Consecrating Aura", points: 20 },
+      { name: "Incendiary Animus", points: 25 },
+      { name: "Zealous Vanguard", points: 25 }
+    ]
+  },
+  wrath_of_the_rock: {
+    name: "Wrath of the Rock",
+    chapter: "dark_angels",
+    enhancements: [
+      { name: "Ancient Weapons", points: 20 },
+      { name: "Deathwing Assault", points: 15 },
+      { name: "Lord of the Ravenwing", points: 15 },
+      { name: "Tempered in Battle (Aura)", points: 10 }
+    ]
+  }
+};
+
+// Published costs are applied where the detachment appears in the faction-pack article;
+// unmatched entries remain placeholders.
+const detachmentPointCosts = {
+  assault_brethren: 1,
+  angelic_inheritors: 3,
+  encarmine_speartip: 1,
+  blade_of_ultramar: 3,
+  ceramite_sentinels: 3,
+  champions_of_fenris: 1,
+  deathwatch_support: 1,
+  darkflight_pursuit: 1,
+  devastator_brethren: 1,
+  forgefathers_seekers: 2,
+  gauntlet_task_force: 1,
+  gladius_task_force: 3,
+  gravis_linebreaker_force: 1,
+  gravis_siege_force: 1,
+  ironclad_champions: 1,
+  ironstorm_spearhead: 2,
+  inner_circle_task_force: 2,
+  medusas_wrath: 1,
+  fist_of_the_god_emperor: 1,
+  marshals_household: 1,
+  phobos_shadow_force: 1,
+  phobos_shock_force: 1,
+  shadowmark_talon: 2,
+  spearpoint_task_force: 2,
+  stormlance_task_force: 3,
+  tactical_brethren: 1,
+  tacticus_attack_force: 1,
+  tacticus_firestorm_force: 1,
+  terminator_storm_force: 1,
+  vow_sworn_crusaders: 1,
+  wrath_of_the_rock: 3
+};
+
+const detachmentDescriptions = {
+  assault_brethren: "An aggressive close-combat force built to seize objectives through assault units and battlefield momentum.",
+  angelic_inheritors: "A Blood Angels force focused on elite warriors, heroic characters, and decisive assaults.",
+  encarmine_speartip: "A rapid Blood Angels strike force themed around Sanguinary Guard and concentrated jump-pack attacks.",
+  blade_of_ultramar: "An adaptable Ultramarines force that rewards coordinated units and flexible tactical responses.",
+  ceramite_sentinels: "An Ultramarines defensive force focused on holding ground and protecting key positions.",
+  champions_of_fenris: "A Space Wolves force centered on mighty champions and the elite warriors of the Wolf Guard.",
+  deathwatch_support: "A Deathwatch-themed force that brings specialist xenos-hunting support to the wider Space Marine army.",
+  darkflight_pursuit: "A Dark Angels fast-strike force built around the Ravenwing's speed, pursuit, and mobile firepower.",
+  devastator_brethren: "A ranged fire-support force focused on heavy weapons and methodical destruction of priority targets.",
+  forgefathers_seekers: "A Salamanders force themed around resilient warriors, flame weapons, and close-range firepower.",
+  gauntlet_task_force: "A forward-operating force suited to reconnaissance, screening, and taking control of exposed objectives.",
+  gladius_task_force: "A balanced all-round force with tactical flexibility for changing battlefield situations.",
+  gravis_linebreaker_force: "A durable Gravis-armoured force designed to advance steadily and break through enemy lines.",
+  gravis_siege_force: "A Gravis-heavy force focused on close-range firepower and grinding attacks against fortified positions.",
+  ironclad_champions: "A force built around venerable champions and heavily armoured war engines.",
+  ironstorm_spearhead: "An Iron Hands-style mechanised force focused on vehicles, durable fire support, and machine-led assaults.",
+  inner_circle_task_force: "A Dark Angels force centered on the Inner Circle and elite Deathwing warriors.",
+  medusas_wrath: "An Iron Hands force emphasizing relentless mechanised warfare and the strength of armoured units.",
+  fist_of_the_god_emperor: "A Black Templars force that brings zealous close-combat pressure and objective-taking assaults.",
+  marshals_household: "A Black Templars force led by its senior warriors, emphasizing disciplined crusader formations.",
+  phobos_shadow_force: "A stealth-oriented force using Phobos units for infiltration, disruption, and precision strikes.",
+  phobos_shock_force: "A Phobos force that turns forward deployment into sudden, close-range attacks.",
+  shadowmark_talon: "A Raven Guard force built around stealth, misdirection, and strikes from unexpected angles.",
+  spearpoint_task_force: "A White Scars force focused on speed, mounted warriors, and rapid attacks across the battlefield.",
+  stormlance_task_force: "A fast-moving force that rewards mobile units and aggressive assaults.",
+  tactical_brethren: "A flexible battleline force built around coordinated infantry and adaptable battlefield roles.",
+  tacticus_attack_force: "A Tacticus-armoured force geared toward direct assaults and mobile mid-board fighting.",
+  tacticus_firestorm_force: "A Tacticus force centered on close-range volleys and aggressive flame-heavy attacks.",
+  terminator_storm_force: "An elite Terminator force built to deploy into the heart of the battle and dominate key positions.",
+  vow_sworn_crusaders: "A Black Templars crusade force focused on unwavering vows, dedicated melee units, and relentless pressure.",
+  wrath_of_the_rock: "A Dark Angels force combining the chapter's elite traditions, especially its Terminator-armoured warriors."
 };

@@ -66,12 +66,20 @@
           <label for="chapterSelect">Space Marine Chapter</label>
           <select id="chapterSelect"></select>
         </div>
-        <div class="detachment-field">
-          <label for="detachmentSelect">Detachment</label>
-          <select id="detachmentSelect"></select>
-          <small>Changing detachments removes assigned enhancements.</small>
-        </div>
       </div>
+      <section class="detachment-points-field" aria-labelledby="detachmentPointsHeading">
+        <div class="detachment-points-heading">
+          <h3 id="detachmentPointsHeading">Detachment Point Buy</h3>
+          <strong id="detachmentBudget" aria-live="polite">1 / 3 detachment points</strong>
+        </div>
+        <ul id="selectedDetachmentList" class="selected-detachment-list"></ul>
+        <div class="add-detachment-controls">
+          <label class="sr-only" for="addDetachmentSelect">Choose a detachment to add</label>
+          <select id="addDetachmentSelect"></select>
+          <button type="button" id="addDetachmentButton">Add Detachment</button>
+        </div>
+        <small>Each listed cost is a 1-point placeholder; edit the detachmentPointCosts table in app.js. The budget is 2 DP at 1,000 points and 3 DP above 1,000 points.</small>
+      </section>
       <div class="game-mode-field">
         <span class="field-label">Game Mode</span>
         <div class="game-mode-buttons" role="group" aria-label="Points limit">
@@ -156,7 +164,7 @@
     </section>
   </div>
 
-  <script src="data.js?v=20261114"></script>
-  <script src="app.js?v=20261114"></script>
+  <script src="data.js?v=20261209"></script>
+  <script src="app.js?v=20261209"></script>
 </body>
 </html>
