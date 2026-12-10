@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Advanced Space Marine Army Builder</title>
-  <link rel="stylesheet" href="style.css?v=20261114">
+  <link rel="stylesheet" href="style.css?v=20261210-option-icons">
 </head>
 <body>
 
@@ -16,7 +16,7 @@
   <nav class="mobile-nav" aria-label="Army builder sections">
     <button type="button" class="mobile-nav-btn" data-panel="panel-catalog" aria-selected="false">Armoury</button>
     <button type="button" class="mobile-nav-btn active" data-panel="panel-roster" aria-selected="true">Roster</button>
-    <button type="button" class="mobile-nav-btn" data-panel="panel-options" aria-selected="false">Options</button>
+    <button type="button" class="mobile-nav-btn" data-panel="panel-options" aria-selected="false">Unit Options</button>
   </nav>
 
   <div class="main-layout">
@@ -54,6 +54,55 @@
       <div class="stats-bar" id="statsBar">
         Points: <span id="ptsTotal" class="points-good">0</span> / <span id="ptsLimit">2000</span> | Units: <span id="unitTotal">0</span>
       </div>
+      <details class="army-setup">
+        <summary>
+          <strong>Army Setup</strong>
+          <span id="armySetupSummary">Chapter, disposition, detachments, and game size</span>
+        </summary>
+        <div class="army-setup-content">
+          <div class="roster-select-grid">
+            <div class="detachment-field">
+              <label class="icon-field-label" for="chapterSelect">
+                <span id="chapterSymbol" class="field-symbol" aria-hidden="true"></span>
+                Space Marine Chapter
+              </label>
+              <select id="chapterSelect"></select>
+            </div>
+            <div class="detachment-field">
+              <label class="icon-field-label" for="forceDispositionSelect">
+                <span id="forceDispositionSymbol" class="field-symbol" aria-hidden="true"></span>
+                Force Disposition
+              </label>
+              <select id="forceDispositionSelect"></select>
+            </div>
+          </div>
+          <section class="detachment-points-field" aria-labelledby="detachmentPointsHeading">
+            <div class="detachment-points-heading">
+              <h3 id="detachmentPointsHeading">Detachments</h3>
+              <strong id="detachmentBudget" aria-live="polite">1 / 3 detachment points</strong>
+            </div>
+            <ul id="selectedDetachmentList" class="selected-detachment-list"></ul>
+            <div class="add-detachment-controls">
+              <label class="sr-only" for="addDetachmentSelect">Select a detachment to add</label>
+              <select id="addDetachmentSelect"></select>
+            </div>
+            <small>Published faction-pack costs are used where available; remaining costs are placeholders. Edit the detachmentPointCosts table in data.js. The budget is 2 DP at 1,000 points and 3 DP above 1,000 points.</small>
+          </section>
+          <div class="game-mode-field">
+            <span class="field-label">Game Mode</span>
+            <div class="game-mode-buttons" role="group" aria-label="Points limit">
+              <button type="button" class="game-mode-btn" data-limit="1000">1,000 pts</button>
+              <button type="button" class="game-mode-btn active" data-limit="2000">2,000 pts</button>
+              <button type="button" class="game-mode-btn" data-limit="custom">Custom</button>
+            </div>
+            <div id="customLimitControls" class="custom-limit-controls" hidden>
+              <label class="sr-only" for="customPointsLimit">Custom points limit</label>
+              <input type="number" id="customPointsLimit" min="1" step="1" value="1500">
+              <button type="button" id="applyCustomLimit">Apply</button>
+            </div>
+          </div>
+        </div>
+      </details>
       <section class="current-army-box" aria-labelledby="currentArmyHeading">
         <div class="current-army-heading">
           <h3 id="currentArmyHeading">Current Army</h3>
@@ -61,38 +110,6 @@
         </div>
         <div class="scrollable-list" id="rosterList"></div>
       </section>
-      <div class="roster-select-grid">
-        <div class="detachment-field">
-          <label for="chapterSelect">Space Marine Chapter</label>
-          <select id="chapterSelect"></select>
-        </div>
-      </div>
-      <section class="detachment-points-field" aria-labelledby="detachmentPointsHeading">
-        <div class="detachment-points-heading">
-          <h3 id="detachmentPointsHeading">Detachment Point Buy</h3>
-          <strong id="detachmentBudget" aria-live="polite">1 / 3 detachment points</strong>
-        </div>
-        <ul id="selectedDetachmentList" class="selected-detachment-list"></ul>
-        <div class="add-detachment-controls">
-          <label class="sr-only" for="addDetachmentSelect">Choose a detachment to add</label>
-          <select id="addDetachmentSelect"></select>
-          <button type="button" id="addDetachmentButton">Add Detachment</button>
-        </div>
-        <small>Each listed cost is a 1-point placeholder; edit the detachmentPointCosts table in app.js. The budget is 2 DP at 1,000 points and 3 DP above 1,000 points.</small>
-      </section>
-      <div class="game-mode-field">
-        <span class="field-label">Game Mode</span>
-        <div class="game-mode-buttons" role="group" aria-label="Points limit">
-          <button type="button" class="game-mode-btn" data-limit="1000">1,000 pts</button>
-          <button type="button" class="game-mode-btn active" data-limit="2000">2,000 pts</button>
-          <button type="button" class="game-mode-btn" data-limit="custom">Custom</button>
-        </div>
-        <div id="customLimitControls" class="custom-limit-controls" hidden>
-          <label class="sr-only" for="customPointsLimit">Custom points limit</label>
-          <input type="number" id="customPointsLimit" min="1" step="1" value="1500">
-          <button type="button" id="applyCustomLimit">Apply</button>
-        </div>
-      </div>
       <div id="rosterRequirements" class="roster-requirements" role="status" aria-live="polite"></div>
       <div class="roster-library">
         <label for="savedRosterSelect">Saved rosters</label>
@@ -130,8 +147,12 @@
 
     <!-- 3. UNIT OPTIONS -->
     <div class="panel customizer-panel" id="panel-options">
-      <section class="relative-info" id="relativeInfo" aria-live="polite">
-        <h2>Unit &amp; Rules Info</h2>
+      <h2 id="unitOptionsHeading">Unit Options</h2>
+      <div id="configuratorWorkspace" class="workspace">
+        <p class="placeholder-text">Select a unit to see its available options.</p>
+      </div>
+      <details class="relative-info" id="relativeInfo" aria-live="polite">
+        <summary>Unit &amp; Rules Info</summary>
         <div id="relativeInfoContent">
           <p class="placeholder-text">Select a unit to see its role and available rules notes.</p>
         </div>
@@ -140,11 +161,7 @@
           <p id="detachmentInfoDescription"></p>
           <small>Quick playstyle summary; check the current detachment rules for exact abilities.</small>
         </details>
-      </section>
-      <h2>Unit Options</h2>
-      <div id="configuratorWorkspace" class="workspace">
-        <p class="placeholder-text">Select an active unit to assign an enhancement.</p>
-      </div>
+      </details>
     </div>
 
   </div>
@@ -164,7 +181,7 @@
     </section>
   </div>
 
-  <script src="data.js?v=20261209"></script>
-  <script src="app.js?v=20261209"></script>
+  <script src="data.js?v=20261210-model-count-names"></script>
+  <script src="app.js?v=20261210-option-icons"></script>
 </body>
 </html>

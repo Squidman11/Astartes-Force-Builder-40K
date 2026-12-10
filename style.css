@@ -52,7 +52,7 @@ header p {
 
 .main-layout { 
   display: grid; 
-  grid-template-columns: 320px 1fr 340px; 
+  grid-template-columns: 320px minmax(0, 1fr) 280px; 
   gap: 20px; 
   max-width: 1600px; 
   margin: 0 auto; 
@@ -187,12 +187,6 @@ button:disabled {
   .main-layout { grid-template-columns: 1fr; } 
 }
 
-@media (max-width: 520px) {
-  .roster-select-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
 .panel { 
   background-color: var(--panel-bg); 
   border-radius: 8px; 
@@ -274,6 +268,22 @@ button:disabled {
   flex: 1;
   padding: 4px 6px;
   font-size: 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.ui-symbol {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+}
+
+.filter-symbol {
+  width: 13px;
+  height: 13px;
 }
 
 .filter-btn.active {
@@ -302,9 +312,9 @@ button:disabled {
 
 .current-army-box {
   display: flex;
-  flex: 0 0 280px;
+  flex: 1 1 0;
   flex-direction: column;
-  min-height: 120px;
+  min-height: 180px;
   margin-bottom: 10px;
   padding: 8px;
   border: 1px solid var(--border-color);
@@ -362,6 +372,24 @@ button:disabled {
   justify-content: space-between; 
 }
 
+.unit-role-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.unit-role-symbol {
+  width: 14px;
+  height: 14px;
+  color: var(--primary);
+}
+
+.model-count-hint {
+  margin-top: 5px;
+  color: var(--text-muted);
+  font-size: 0.72rem;
+}
+
 .roster-item { 
   background: linear-gradient(135deg, #1a2740 0%, var(--inner-bg) 72%);
   border: 1px solid var(--border-muted);
@@ -376,6 +404,25 @@ button:disabled {
 .roster-item.selected { 
   border-color: var(--success); 
   background: linear-gradient(135deg, #19334a 0%, var(--selected-bg) 72%);
+}
+
+.model-count-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
+.model-count-control select {
+  min-width: 0;
+  flex: 1;
+  padding: 5px;
+  background: var(--panel-bg);
+  border: 1px solid var(--border-muted);
+  border-radius: 4px;
+  color: var(--text);
 }
 
 .roster-item h3 { 
@@ -448,11 +495,87 @@ button:hover {
 
 .stats-bar { 
   background: var(--inner-bg); 
-  padding: 10px; 
+  padding: 8px 10px; 
   border-radius: 4px; 
-  margin-bottom: 12px; 
+  margin-bottom: 8px; 
   font-weight: bold; 
   font-size: 0.9rem; 
+}
+
+.army-setup {
+  margin-bottom: 8px;
+  border: 1px solid var(--primary);
+  border-radius: 5px;
+  background: var(--inner-bg);
+}
+
+.army-setup > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 48px;
+  padding: 9px 12px;
+  border-radius: 4px;
+  background: var(--inner-bg);
+  color: var(--text);
+  cursor: pointer;
+  list-style: none;
+  transition: background-color 0.15s ease;
+}
+
+.army-setup > summary strong {
+  padding: 5px 9px;
+  border-radius: 4px;
+  background: var(--primary);
+  color: #fff;
+  white-space: nowrap;
+  transition: background-color 0.15s ease;
+}
+
+.army-setup > summary::-webkit-details-marker {
+  display: none;
+}
+
+.army-setup > summary::after {
+  flex: 0 0 9px;
+  width: 9px;
+  height: 9px;
+  margin: -4px 2px 0 0;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  content: "";
+  transform: rotate(45deg);
+  transition: transform 0.15s ease;
+}
+
+.army-setup[open] > summary::after {
+  margin-top: 4px;
+  transform: rotate(225deg);
+}
+
+.army-setup > summary:hover {
+  background: var(--selected-bg);
+}
+
+.army-setup > summary:hover strong {
+  background: var(--primary-hover);
+}
+
+.army-setup > summary:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 2px;
+}
+
+.army-setup > summary span {
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-align: right;
+}
+
+.army-setup-content {
+  padding: 0 8px 8px;
 }
 
 .roster-requirements {
@@ -553,7 +676,7 @@ button:hover {
 
 .roster-select-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
   margin-bottom: 4px;
 }
@@ -565,6 +688,22 @@ button:hover {
   color: var(--accent);
   font-size: 0.85rem;
   font-weight: bold;
+}
+
+.detachment-field label.icon-field-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.field-symbol {
+  display: inline-flex;
+  color: var(--primary);
+}
+
+.field-symbol-icon {
+  width: 17px;
+  height: 17px;
 }
 
 .detachment-field select {
@@ -625,20 +764,13 @@ button:hover {
   font-size: 0.75rem;
 }
 
-.selected-detachment-list button,
-.add-detachment-controls button {
+.selected-detachment-list button {
   padding: 4px 7px;
   font-size: 0.7rem;
 }
 
-.add-detachment-controls {
-  display: flex;
-  gap: 5px;
-}
-
 .add-detachment-controls select {
-  min-width: 0;
-  flex: 1;
+  width: 100%;
   padding: 6px;
   background: var(--panel-bg);
   border: 1px solid var(--border-muted);
@@ -754,6 +886,25 @@ button:hover {
   color: var(--accent); 
 }
 
+.option-symbol {
+  width: 15px;
+  height: 15px;
+  margin-right: 5px;
+  vertical-align: -3px;
+}
+
+#unitOptionsHeading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.unit-options-heading-symbol {
+  width: 20px;
+  height: 20px;
+  color: var(--primary);
+}
+
 .enhancement-option select { 
   width: 100%; 
   padding: 6px; 
@@ -813,34 +964,34 @@ button:hover {
 .workspace {
   display: flex; 
   flex-direction: column; 
-  flex: 0 1 36%;
+  flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
 }
 
 .relative-info {
-  display: flex;
-  flex: 1 1 64%;
-  flex-direction: column;
   min-height: 0;
-  margin-bottom: 12px;
-  padding: 10px;
+  max-height: 38%;
+  margin-top: 8px;
+  padding: 8px 10px;
   overflow-y: auto;
   background: var(--inner-bg);
   border-radius: 4px;
 }
 
-.relative-info h2 {
-  flex: 0 0 auto;
-  font-size: 0.95rem;
-  margin-bottom: 8px;
-  border-bottom: 1px solid var(--border-color);
-  padding-bottom: 5px;
+.relative-info > summary {
   color: var(--accent);
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: bold;
+}
+
+.relative-info[open] {
+  max-height: 48%;
 }
 
 .relative-info #relativeInfoContent {
-  flex: 1 0 auto;
+  margin-top: 8px;
 }
 
 .relative-info h3 {
@@ -921,6 +1072,7 @@ button:hover {
   }
 
   .roster-select-grid,
+  .army-setup,
   .detachment-points-field,
   .game-mode-field,
   .roster-library,
@@ -930,6 +1082,7 @@ button:hover {
   .roster-notes-field textarea,
   .unit-notes-field textarea,
   .actions,
+  .model-count-control,
   .utility-grid,
   #importFile,
   .mobile-nav {
@@ -993,7 +1146,7 @@ button:hover {
   }
 }
 
-@media screen and (max-width: 760px) {
+@media screen and (max-width: 1100px) {
   body {
     padding: 12px;
   }
@@ -1021,8 +1174,10 @@ button:hover {
   }
 
   .mobile-nav-btn {
-    min-height: 40px;
+    min-height: 44px;
     background: var(--inner-bg);
+    touch-action: manipulation;
+    font-size: 0.76rem;
   }
 
   .mobile-nav-btn.active {
@@ -1045,17 +1200,48 @@ button:hover {
     display: flex;
   }
 
+  .main-layout > .panel {
+    overflow-y: auto;
+  }
+
   .scrollable-list {
     min-height: 180px;
   }
 
   .current-army-box {
-    flex-basis: 240px;
-    min-height: 180px;
+    flex: 1 1 0;
+    min-height: 160px;
+  }
+
+  .filter-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: thin;
+  }
+
+  .filter-btn {
+    flex: 0 0 auto;
+    min-height: 40px;
+    white-space: nowrap;
+  }
+
+  .relative-info {
+    max-height: 35%;
+  }
+
+  .relative-info[open] {
+    max-height: 45%;
   }
 
   .roster-library-actions button {
     min-height: 36px;
+  }
+}
+
+@media screen and (max-width: 520px) {
+  .roster-select-grid {
+    grid-template-columns: 1fr;
   }
 }
 

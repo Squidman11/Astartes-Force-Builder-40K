@@ -13,6 +13,92 @@ const chapters = {
   deathwatch: "Deathwatch"
 };
 
+const symbolMarkup = {
+  grid: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+  book: '<path d="M12 6c-3-2-6-2-9-1v13c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1z"/><path d="M12 6v13M6 8h3M15 8h3M6 11h3M15 11h3"/>',
+  shield: '<path d="M12 3 20 6v5c0 5-3.3 8.3-8 10-4.7-1.7-8-5-8-10V6z"/>',
+  command: '<path d="M12 3 20 6v5c0 5-3.3 8.3-8 10-4.7-1.7-8-5-8-10V6z"/><path d="m12 7 1.4 2.8 3.1.5-2.2 2.1.5 3.1-2.8-1.5-2.8 1.5.5-3.1-2.2-2.1 3.1-.5z"/>',
+  infantry: '<circle cx="12" cy="7" r="3"/><path d="M5 21c.7-4.1 3.1-6.5 7-6.5s6.3 2.4 7 6.5"/><path d="m8 15 4 3 4-3"/>',
+  vehicle: '<path d="M3 13h18l-2 5H5z"/><path d="M7 13V9h8l4 4M13 9V6h6v3M2 20h20"/><circle cx="8" cy="18.5" r="1.5"/><circle cx="16" cy="18.5" r="1.5"/>',
+  cavalry: '<circle cx="15" cy="5" r="2"/><path d="m13 8-3 3 3 2 2-2 3 2M10 11l-4 1-2 4M13 13l-2 4-4 3M15 13l3 3 3 1"/>',
+  epic: '<path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+  laurel: '<circle cx="12" cy="12" r="5"/><path d="M7 5C3 8 3 15 7 19M17 5c4 3 4 10 0 14M5 8l3 1M4 12l3 1M5 16l3-1M19 8l-3 1M20 12l-3 1M19 16l-3-1"/>',
+  fist: '<path d="M6 11V7a1.5 1.5 0 0 1 3 0v3-5a1.5 1.5 0 0 1 3 0v5-4a1.5 1.5 0 0 1 3 0v4-2a1.5 1.5 0 0 1 3 0v7c0 4-2.5 6-6 6h-2c-2 0-3.5-1-4.5-2.5L4 15a1.5 1.5 0 0 1 2-2l2 2"/>',
+  flame: '<path d="M12 22c4.1 0 7-2.8 7-6.5 0-3-1.8-5.2-4.5-8.5-.2 2.2-1.1 3.7-2.5 4.7C11.8 8 9.8 5.4 7.5 4 8 8.5 5 10.7 5 15.5 5 19.2 7.9 22 12 22z"/><path d="M12 18c1.7-1.1 2-2.4 1.7-4.1-2.5 1.4-3.2 2.6-3.2 4.1"/>',
+  wing: '<path d="M4 19c4-7 9-11 16-14-2 7-6 12-13 15l-3-1z"/><path d="m8 16 1 4M11 13l2 4M14 10l3 3"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9 7 7M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/>',
+  bolt: '<path d="M13 2 5 13h6l-1 9 9-12h-6z"/>',
+  sword: '<path d="m14 4 6-2-2 6-9 9-4-4zM5 14l5 5M3 21l4-4"/>',
+  wings: '<path d="M12 10c-3-5-7-6-10-6 1 5 4 9 9 10M12 10c3-5 7-6 10-6-1 5-4 9-9 10M12 10v11M5 8l4 5M19 8l-4 5"/>',
+  claw: '<path d="M5 20c1-5 2-9 4-13M10 20c0-6 1-11 2-16M15 20c-1-5-1-9 0-13M20 20c-2-4-3-7-3-10"/>',
+  cross: '<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>',
+  skull: '<path d="M12 3a8 8 0 0 0-5 14v4h10v-4a8 8 0 0 0-5-14z"/><circle cx="9" cy="11" r="1.3"/><circle cx="15" cy="11" r="1.3"/><path d="M10 17v2M14 17v2"/>',
+  flag: '<path d="M5 21V4M5 5c5-3 9 3 14 0v9c-5 3-9-3-14 0"/>',
+  burst: '<path d="m12 2 2 6 6-3-3 6 6 2-6 2 3 6-6-3-2 6-2-6-6 3 3-6-6-2 6-2-3-6 6 3z"/>',
+  eye: '<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.5"/>',
+  target: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="m14 10 7-7M17 3h4v4"/>',
+  enhancement: '<path d="m12 3 2.3 6.7L21 12l-6.7 2.3L12 21l-2.3-6.7L3 12l6.7-2.3z"/>',
+  leader: '<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c.5-3.4 2.4-5.2 6-5.2s5.5 1.8 6 5.2M14 15c3.8-.6 6.1 1.1 7 4"/>'
+};
+
+const chapterSymbols = {
+  codex: "book",
+  ultramarines: "laurel",
+  imperial_fists: "fist",
+  salamanders: "flame",
+  raven_guard: "wing",
+  iron_hands: "gear",
+  white_scars: "bolt",
+  dark_angels: "sword",
+  blood_angels: "wings",
+  space_wolves: "claw",
+  black_templars: "cross",
+  deathwatch: "skull"
+};
+
+const dispositionSymbols = {
+  take_and_hold: "shield",
+  purge_the_foe: "flame",
+  disruption: "burst",
+  reconnaissance: "eye",
+  priority_assets: "target"
+};
+
+function createSymbol(name, className) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("focusable", "false");
+  svg.setAttribute("fill", "none");
+  svg.setAttribute("stroke", "currentColor");
+  svg.setAttribute("stroke-width", "1.8");
+  svg.setAttribute("stroke-linecap", "round");
+  svg.setAttribute("stroke-linejoin", "round");
+  svg.classList.add("ui-symbol");
+  if (className) svg.classList.add(className);
+  svg.innerHTML = symbolMarkup[name] || symbolMarkup.shield;
+  return svg;
+}
+
+function getUnitSymbolName(unit) {
+  if (unit.isEpicHero) return "epic";
+  if (unit.role === "HQ") return "command";
+  if (unit.role === "Battleline") return "shield";
+  if (unit.role === "Vehicle") return "vehicle";
+  if (unit.role === "Cavalry") return "cavalry";
+  return "infantry";
+}
+
+function getFilterSymbolName(role) {
+  if (role === "all") return "grid";
+  if (role === "HQ") return "command";
+  if (role === "Battleline") return "shield";
+  if (role === "Vehicle") return "vehicle";
+  if (role === "Cavalry") return "cavalry";
+  if (role === "EpicHero") return "epic";
+  return "infantry";
+}
+
 const chapterThemes = {
   codex: { primary: "#2563eb", primaryHover: "#1d4ed8", accent: "#eab308", accentHover: "#ca8a04", background: "#0b0f19", panel: "#1e293b", inner: "#0f172a", hover: "#131d35", selected: "#14223a", border: "#334155", borderMuted: "#475569", heading: "#cbd5e1" },
   ultramarines: { primary: "#1675c1", primaryHover: "#105d9c", accent: "#d4b35e", accentHover: "#b8943d", background: "#091522", panel: "#132b40", inner: "#0b1d2d", hover: "#10263a", selected: "#173653", border: "#29465d", borderMuted: "#3b5c73", heading: "#d7e6f0" },
@@ -96,6 +182,7 @@ let appDialogReturnFocus = null;
 let activeRoleFilter = "all";
 let selectedDetachments = ["gladius_task_force"];
 let currentChapter = "codex";
+let currentForceDisposition = "take_and_hold";
 let currentPointsLimit = 2000;
 
 // DOM Elements
@@ -109,10 +196,14 @@ const importFileEl = document.getElementById("importFile");
 const selectedDetachmentListEl = document.getElementById("selectedDetachmentList");
 const detachmentBudgetEl = document.getElementById("detachmentBudget");
 const addDetachmentSelectEl = document.getElementById("addDetachmentSelect");
-const addDetachmentButtonEl = document.getElementById("addDetachmentButton");
 const detachmentInfoTitleEl = document.getElementById("detachmentInfoTitle");
 const detachmentInfoDescriptionEl = document.getElementById("detachmentInfoDescription");
 const chapterSelectEl = document.getElementById("chapterSelect");
+const forceDispositionSelectEl = document.getElementById("forceDispositionSelect");
+const chapterSymbolEl = document.getElementById("chapterSymbol");
+const forceDispositionSymbolEl = document.getElementById("forceDispositionSymbol");
+const armySetupSummaryEl = document.getElementById("armySetupSummary");
+const unitOptionsHeadingEl = document.getElementById("unitOptionsHeading");
 const customPointsLimitEl = document.getElementById("customPointsLimit");
 const customLimitControlsEl = document.getElementById("customLimitControls");
 const pointsLimitEl = document.getElementById("ptsLimit");
@@ -152,6 +243,14 @@ function init() {
     chapterSelectEl.appendChild(option);
   });
   chapterSelectEl.value = currentChapter;
+  Object.entries(forceDispositions).forEach(([id, name]) => {
+    const option = document.createElement("option");
+    option.value = id;
+    option.textContent = name;
+    forceDispositionSelectEl.appendChild(option);
+  });
+  forceDispositionSelectEl.value = currentForceDisposition;
+  updateSetupSymbols();
 
   syncSelectedDetachments();
   syncGameModeControls();
@@ -197,8 +296,9 @@ function init() {
   document.getElementById("btnClearRoster").addEventListener("click", startNewRoster);
   document.getElementById("btnPrintRoster").addEventListener("click", () => window.print());
   importFileEl.addEventListener("change", importData);
-  addDetachmentButtonEl.addEventListener("click", addSelectedDetachment);
+  addDetachmentSelectEl.addEventListener("change", addSelectedDetachment);
   chapterSelectEl.addEventListener("change", changeChapter);
+  forceDispositionSelectEl.addEventListener("change", changeForceDisposition);
   document.querySelectorAll(".game-mode-btn").forEach(button => {
     button.addEventListener("click", () => selectGameMode(button.dataset.limit));
   });
@@ -207,6 +307,7 @@ function init() {
   // Setup Filtering Tab click handlers
   const filterBtns = document.querySelectorAll(".filter-btn");
   filterBtns.forEach(btn => {
+    btn.prepend(createSymbol(getFilterSymbolName(btn.dataset.role), "filter-symbol"));
     btn.addEventListener("click", function() {
       filterBtns.forEach(b => b.classList.remove("active"));
       this.classList.add("active");
@@ -224,6 +325,7 @@ function init() {
 function captureBuilderState() {
   return {
     chapter: currentChapter,
+    forceDisposition: currentForceDisposition,
     selectedDetachments: [...selectedDetachments],
     pointsLimit: currentPointsLimit,
     rosterNotes: currentRosterNotes,
@@ -367,6 +469,9 @@ function finishTextEdit() {
 
 function restoreBuilderState(state) {
   currentChapter = state.chapter;
+  currentForceDisposition = Object.prototype.hasOwnProperty.call(forceDispositions, state.forceDisposition)
+    ? state.forceDisposition
+    : "take_and_hold";
   selectedDetachments = sanitizeSelectedDetachments(
     state.selectedDetachments || [state.detachment || getDefaultDetachmentForChapter(currentChapter)],
     currentChapter
@@ -375,8 +480,11 @@ function restoreBuilderState(state) {
   currentRosterNotes = state.rosterNotes;
   currentRoster = state.units.map(item => {
     const enhancementDetachmentId = getEnhancementDetachmentId(item.enhancement);
+    const unit = masterUnits.find(option => option.id === item.unitId);
+    const unitSize = unit ? getUnitModelCountData(unit, item.modelCount) : {};
     return {
       ...item,
+      ...unitSize,
       enhancement: item.enhancement
         ? { ...item.enhancement, detachmentId: enhancementDetachmentId }
         : null
@@ -387,7 +495,9 @@ function restoreBuilderState(state) {
     ? state.selectedInstanceId
     : currentRoster.length ? currentRoster[0].instanceId : null;
   chapterSelectEl.value = currentChapter;
+  forceDispositionSelectEl.value = currentForceDisposition;
   applyChapterTheme(currentChapter);
+  updateSetupSymbols();
   syncSelectedDetachments();
   customPointsLimitEl.value = String(currentPointsLimit);
   syncGameModeControls();
@@ -420,6 +530,12 @@ function activateMobilePanel(panelId) {
   document.querySelectorAll(".main-layout > .panel").forEach(panel => {
     panel.classList.toggle("mobile-panel-active", panel.id === panelId);
   });
+}
+
+function showSelectedUnitOptions() {
+  if (window.matchMedia("(max-width: 1100px)").matches) {
+    activateMobilePanel("panel-options");
+  }
 }
 
 function getRosterLibraryState() {
@@ -598,6 +714,9 @@ function loadDraft() {
     currentChapter = Object.prototype.hasOwnProperty.call(chapters, draft.chapter)
       ? draft.chapter
       : "codex";
+    currentForceDisposition = Object.prototype.hasOwnProperty.call(forceDispositions, draft.forceDisposition)
+      ? draft.forceDisposition
+      : "take_and_hold";
     selectedDetachments = sanitizeSelectedDetachments(
       draft.selectedDetachments || [draft.detachment || getDefaultDetachmentForChapter(currentChapter)],
       currentChapter
@@ -615,6 +734,7 @@ function loadDraft() {
 
       const canBeWarlord = unit.role === "HQ" || unit.canBeWarlord === true;
       const canTakeEnhancement = unit.role === "HQ" && !unit.isEpicHero;
+      const unitSize = getUnitModelCountData(unit, savedItem.modelCount);
       const enhancementDetachmentId = getEnhancementDetachmentId(savedItem.enhancement);
       const enhancement = canTakeEnhancement && savedItem.enhancement &&
         selectedDetachments.includes(enhancementDetachmentId)
@@ -629,9 +749,8 @@ function loadDraft() {
           ? savedItem.instanceId
           : "draft_" + Date.now() + "_" + index,
         unitId: unit.id,
-        name: unit.name,
+        ...unitSize,
         role: unit.role,
-        points: unit.points,
         canBeWarlord,
         canTakeEnhancement,
         chapter: unit.chapter || null,
@@ -675,6 +794,7 @@ function saveDraft() {
     localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify({
       version: 1,
       chapter: currentChapter,
+      forceDisposition: currentForceDisposition,
       selectedDetachments,
       pointsLimit: currentPointsLimit,
       rosterNotes: currentRosterNotes,
@@ -682,6 +802,7 @@ function saveDraft() {
       units: currentRoster.map(item => ({
         instanceId: item.instanceId,
         unitId: item.unitId,
+        modelCount: item.modelCount,
         isWarlord: item.isWarlord,
         enhancement: item.enhancement,
         notes: item.notes || "",
@@ -730,12 +851,26 @@ function renderCatalog(unitArray) {
     // .toUpperCase() forces uniform, crisp uppercase styling across all tags
     const cleanLabel = rawLabel.toUpperCase();
 
-    div.innerHTML = 
-      '<h3>' + unit.name + '</h3>' +
-      '<div class="meta">' +
-        '<span>[' + cleanLabel + ']</span>' +
-        '<strong>' + unit.points + ' pts</strong>' +
-      '</div>';
+    const heading = document.createElement("h3");
+    heading.textContent = unit.name;
+    const meta = document.createElement("div");
+    meta.className = "meta";
+    const roleTag = document.createElement("span");
+    roleTag.className = "unit-role-tag";
+    roleTag.appendChild(createSymbol(getUnitSymbolName(unit), "unit-role-symbol"));
+    roleTag.appendChild(document.createTextNode("[" + cleanLabel + "]"));
+    const points = document.createElement("strong");
+    points.textContent = unit.points + " pts";
+    meta.appendChild(roleTag);
+    meta.appendChild(points);
+    div.appendChild(heading);
+    div.appendChild(meta);
+    if (Array.isArray(unit.modelCounts)) {
+      const sizeHint = document.createElement("p");
+      sizeHint.className = "model-count-hint";
+      sizeHint.textContent = "Available sizes: " + unit.modelCounts.join(" or ") + " models";
+      div.appendChild(sizeHint);
+    }
     if (addedUnitIds.has(unit.id)) {
       const addedLabel = document.createElement("span");
       addedLabel.className = "catalog-added-label";
@@ -804,6 +939,38 @@ function getDetachmentPointsLimit() {
   return currentPointsLimit <= 1000 ? 2 : 3;
 }
 
+function getUnitModelCountData(unit, requestedModelCount) {
+  if (!Array.isArray(unit.modelCounts)) {
+    return { name: unit.name, points: unit.points };
+  }
+  const defaultModelCount = unit.defaultModelCount;
+  const modelCount = unit.modelCounts.includes(Number(requestedModelCount))
+    ? Number(requestedModelCount)
+    : defaultModelCount;
+  if (
+    !Number.isSafeInteger(defaultModelCount) ||
+    defaultModelCount <= 0 ||
+    !unit.modelCounts.includes(defaultModelCount) ||
+    !Number.isSafeInteger(modelCount) ||
+    !Number.isFinite(unit.points)
+  ) {
+    throw new Error("Invalid model-count data for " + unit.name + ".");
+  }
+  const scaledPoints = Math.round(unit.points * modelCount / defaultModelCount);
+  const points = unit.modelCountPoints &&
+    Object.prototype.hasOwnProperty.call(unit.modelCountPoints, modelCount)
+    ? unit.modelCountPoints[modelCount]
+    : scaledPoints;
+  if (!Number.isSafeInteger(points) || points < 0) {
+    throw new Error("Invalid model-count point cost for " + unit.name + ".");
+  }
+  return {
+    modelCount,
+    name: unit.name,
+    points
+  };
+}
+
 function getDetachmentPointTotal(detachmentIds = selectedDetachments) {
   return detachmentIds.reduce((total, id) => total + detachmentPointCosts[id], 0);
 }
@@ -843,6 +1010,24 @@ function syncSelectedDetachments() {
   );
   updateDetachmentInfo();
   renderDetachmentSelection();
+  updateArmySetupSummary();
+}
+
+function updateArmySetupSummary() {
+  const detachmentCount = selectedDetachments.length;
+  armySetupSummaryEl.textContent = chapters[currentChapter] + " | " +
+    forceDispositions[currentForceDisposition] + " | " +
+    currentPointsLimit.toLocaleString() + " pts | " +
+    detachmentCount + (detachmentCount === 1 ? " detachment" : " detachments");
+}
+
+function updateSetupSymbols() {
+  chapterSymbolEl.replaceChildren(
+    createSymbol(chapterSymbols[currentChapter] || "shield", "field-symbol-icon")
+  );
+  forceDispositionSymbolEl.replaceChildren(
+    createSymbol(dispositionSymbols[currentForceDisposition] || "flag", "field-symbol-icon")
+  );
 }
 
 function renderDetachmentSelection() {
@@ -870,7 +1055,7 @@ function renderDetachmentSelection() {
   });
 
   addDetachmentSelectEl.innerHTML = "";
-  addDetachmentSelectEl.add(new Option("Choose a detachment to add", ""));
+  addDetachmentSelectEl.add(new Option("Select a detachment to add", ""));
   const availableDetachments = Object.entries(detachments)
     .filter(([id]) =>
       isDetachmentAvailableForChapter(id, currentChapter) &&
@@ -884,12 +1069,9 @@ function renderDetachmentSelection() {
     option.disabled = pointsUsed + detachmentPointCosts[id] > pointsLimit;
     addDetachmentSelectEl.add(option);
   });
-  addDetachmentButtonEl.disabled = availableDetachments.length === 0;
-  if (availableDetachments.length > 0) {
-    addDetachmentButtonEl.disabled = !availableDetachments.some(([id]) =>
-      pointsUsed + detachmentPointCosts[id] <= pointsLimit
-    );
-  }
+  addDetachmentSelectEl.disabled = !availableDetachments.some(([id]) =>
+    pointsUsed + detachmentPointCosts[id] <= pointsLimit
+  );
 }
 
 function updateDetachmentInfo() {
@@ -951,6 +1133,7 @@ function applyChapterChange(nextChapter) {
   pushUndoSnapshot();
   currentChapter = nextChapter;
   applyChapterTheme(currentChapter);
+  updateSetupSymbols();
   currentRoster.forEach(item => {
     if (
       item.enhancement &&
@@ -972,6 +1155,20 @@ function applyChapterChange(nextChapter) {
   filterUnits();
   renderRoster();
   renderConfigurator();
+}
+
+function changeForceDisposition(event) {
+  const nextDisposition = event.target.value;
+  if (!Object.prototype.hasOwnProperty.call(forceDispositions, nextDisposition) ||
+      nextDisposition === currentForceDisposition) {
+    forceDispositionSelectEl.value = currentForceDisposition;
+    return;
+  }
+  pushUndoSnapshot();
+  currentForceDisposition = nextDisposition;
+  updateSetupSymbols();
+  updateArmySetupSummary();
+  saveDraft();
 }
 
 function selectGameMode(limit) {
@@ -1018,6 +1215,7 @@ function syncGameModeControls() {
 
 function updatePointsDisplay() {
   pointsLimitEl.textContent = currentPointsLimit;
+  updateArmySetupSummary();
   renderDetachmentSelection();
   renderRoster();
 }
@@ -1138,9 +1336,8 @@ function addToRoster(unit) {
   const newInstance = {
     instanceId: "inst_" + Date.now() + Math.floor(Math.random() * 1000),
     unitId: unit.id,
-    name: unit.name,
+    ...getUnitModelCountData(unit),
     role: unit.role,
-    points: unit.points,
     canBeWarlord: unit.role === "HQ" || unit.canBeWarlord === true,
     canTakeEnhancement: unit.role === "HQ" && !unit.isEpicHero,
     chapter: unit.chapter || null,
@@ -1151,6 +1348,34 @@ function addToRoster(unit) {
 
   currentRoster.push(newInstance);
   selectedInstanceId = newInstance.instanceId;
+  renderRoster();
+  renderConfigurator();
+  showSelectedUnitOptions();
+}
+
+function changeModelCount(instanceId, requestedModelCount) {
+  const item = currentRoster.find(rosterItem => rosterItem.instanceId === instanceId);
+  const unit = item && masterUnits.find(option => option.id === item.unitId);
+  if (!item || !unit || !Array.isArray(unit.modelCounts)) return;
+
+  const nextSize = getUnitModelCountData(unit, requestedModelCount);
+  if (nextSize.modelCount === item.modelCount) return;
+  const pointsWithoutItem = currentRoster.reduce((total, rosterItem) =>
+    total + (rosterItem === item ? 0 : rosterItem.points + getEnhancementPoints(rosterItem)), 0
+  );
+  const nextTotal = pointsWithoutItem + nextSize.points + getEnhancementPoints(item);
+  if (nextTotal > currentPointsLimit) {
+    showInlineError("Changing " + item.name + " to " + nextSize.modelCount +
+      " models would exceed the " + currentPointsLimit + " points limit.");
+    renderRoster();
+    return;
+  }
+
+  pushUndoSnapshot();
+  item.modelCount = nextSize.modelCount;
+  item.name = nextSize.name;
+  item.points = nextSize.points;
+  selectedInstanceId = item.instanceId;
   renderRoster();
   renderConfigurator();
 }
@@ -1173,6 +1398,7 @@ function selectRosterItem(instanceId) {
   selectedInstanceId = instanceId;
   renderRoster();
   renderConfigurator();
+  showSelectedUnitOptions();
 }
 
 function updateWarlord(instanceId, isWarlord) {
@@ -1270,6 +1496,30 @@ function renderRoster() {
           (item.canBeWarlord ? '<label class="warlord-toggle"><input type="checkbox" class="warlord-checkbox"' + (item.isWarlord ? ' checked' : '') + '> Warlord</label>' : '') +
           '<button class="btn-danger remove-btn">Delete</button>' +
         '</div>';
+      const unit = masterUnits.find(option => option.id === item.unitId);
+      if (unit && Array.isArray(unit.modelCounts)) {
+        const modelCountLabel = document.createElement("label");
+        modelCountLabel.className = "model-count-control";
+        modelCountLabel.textContent = "Model count";
+        const modelCountSelect = document.createElement("select");
+        modelCountSelect.setAttribute("aria-label", item.name + " model count");
+        unit.modelCounts.forEach(modelCount => {
+          const optionSize = getUnitModelCountData(unit, modelCount);
+          const option = new Option(
+            modelCount + " models (" + optionSize.points + " pts)",
+            String(modelCount),
+            false,
+            modelCount === item.modelCount
+          );
+          modelCountSelect.add(option);
+        });
+        modelCountSelect.addEventListener("click", event => event.stopPropagation());
+        modelCountSelect.addEventListener("change", event =>
+          changeModelCount(item.instanceId, event.target.value)
+        );
+        modelCountLabel.appendChild(modelCountSelect);
+        div.insertBefore(modelCountLabel, div.querySelector(".actions"));
+      }
       if (item.notes) {
         const notePreview = document.createElement("p");
         notePreview.className = "roster-item-note";
@@ -1471,7 +1721,7 @@ function renderRelativeInfo(item) {
   }
 
   addInfoText(relativeInfoContentEl, "h3", item.name);
-  addInfoText(relativeInfoContentEl, "p", "Role: " + item.role + " | Base cost: " + item.points + " pts.");
+  addInfoText(relativeInfoContentEl, "p", "Role: " + item.role + " | Points: " + item.points + " pts.");
   const unitDescription = unitInfo[item.unitId];
   addInfoText(
     relativeInfoContentEl,
@@ -1534,17 +1784,13 @@ function renderConfigurator() {
 
   const activeItem = currentRoster.find(i => i.instanceId === selectedInstanceId);
   if (!activeItem) {
-    configuratorWorkspaceEl.innerHTML = '<p class="placeholder-text">Select an active unit to assign an enhancement.</p>';
+    renderUnitOptionsHeading(null);
+    configuratorWorkspaceEl.innerHTML = '<p class="placeholder-text">Select a unit to see its available options.</p>';
     renderRelativeInfo(null);
     return;
   }
 
-  const title = document.createElement("h3");
-  title.style.fontSize = "1rem";
-  title.style.marginBottom = "15px";
-  title.style.color = "var(--text)";
-  title.innerText = "Modifying: " + activeItem.name;
-  configuratorWorkspaceEl.appendChild(title);
+  renderUnitOptionsHeading(activeItem);
   renderRelativeInfo(activeItem);
 
   if (activeItem.canTakeEnhancement) {
@@ -1552,7 +1798,8 @@ function renderConfigurator() {
     enhancementDiv.className = "enhancement-option";
 
     const enhancementLabel = document.createElement("label");
-    enhancementLabel.innerText = "ENHANCEMENT (SELECTED DETACHMENTS)";
+    enhancementLabel.appendChild(createSymbol("enhancement", "option-symbol"));
+    enhancementLabel.appendChild(document.createTextNode("ENHANCEMENT (SELECTED DETACHMENTS)"));
 
     const enhancementSelect = document.createElement("select");
     enhancementSelect.setAttribute("aria-label", "Enhancement");
@@ -1582,6 +1829,25 @@ function renderConfigurator() {
   }
 
   renderLeaderAttachment(activeItem);
+  if (configuratorWorkspaceEl.childElementCount === 0) {
+    const message = document.createElement("p");
+    message.className = "placeholder-text";
+    message.textContent = "This unit has no configurable options.";
+    configuratorWorkspaceEl.appendChild(message);
+  }
+}
+
+function renderUnitOptionsHeading(activeItem) {
+  const unit = activeItem && masterUnits.find(option => option.id === activeItem.unitId);
+  const symbol = createSymbol(
+    unit ? getUnitSymbolName(unit) : "gear",
+    "unit-options-heading-symbol"
+  );
+  unitOptionsHeadingEl.textContent = "";
+  unitOptionsHeadingEl.appendChild(symbol);
+  unitOptionsHeadingEl.appendChild(document.createTextNode(
+    activeItem ? "Unit Options: " + activeItem.name : "Unit Options"
+  ));
 }
 
 function renderLeaderAttachment(leader) {
@@ -1593,7 +1859,8 @@ function renderLeaderAttachment(leader) {
   const section = document.createElement("div");
   section.className = "leader-attachment";
   const label = document.createElement("label");
-  label.textContent = "Leader attachment";
+  label.appendChild(createSymbol("leader", "option-symbol"));
+  label.appendChild(document.createTextNode("Leader attachment"));
   section.appendChild(label);
 
   const select = document.createElement("select");
@@ -1662,6 +1929,7 @@ function updateLeaderAttachment(leaderInstanceId, bodyguardInstanceId) {
 
 function startNewRoster() {
   const hasRosterState = currentRoster.length > 0 || currentRosterNotes || currentChapter !== "codex" ||
+    currentForceDisposition !== "take_and_hold" ||
     selectedDetachments.length !== 1 ||
     selectedDetachments[0] !== getDefaultDetachmentForChapter("codex") ||
     currentPointsLimit !== 2000;
@@ -1684,6 +1952,7 @@ function resetRoster(hasRosterState) {
   selectedInstanceId = null;
   draftRestoreFailed = false;
   currentChapter = "codex";
+  currentForceDisposition = "take_and_hold";
   selectedDetachments = [getDefaultDetachmentForChapter(currentChapter)];
   currentPointsLimit = 2000;
   searchBarEl.value = "";
@@ -1694,7 +1963,9 @@ function resetRoster(hasRosterState) {
   catalogSortEl.value = "name";
   hideAddedUnitsEl.checked = false;
   chapterSelectEl.value = currentChapter;
+  forceDispositionSelectEl.value = currentForceDisposition;
   applyChapterTheme(currentChapter);
+  updateSetupSymbols();
   syncSelectedDetachments();
   customPointsLimitEl.value = "1500";
   syncGameModeControls();
@@ -1719,11 +1990,13 @@ function exportData(type) {
     const exportRoster = {
       selectedDetachments: [...selectedDetachments],
       chapter: currentChapter,
+      forceDisposition: currentForceDisposition,
       pointsLimit: currentPointsLimit,
       rosterNotes: currentRosterNotes,
       units: currentRoster.map(item => ({
         instanceId: item.instanceId,
         unitId: item.unitId,
+        modelCount: item.modelCount,
         name: item.name,
         role: item.role,
         points: item.points,
@@ -1749,6 +2022,7 @@ function exportData(type) {
     textOutput += "Detachment points: " + getDetachmentPointTotal() + " / " +
       getDetachmentPointsLimit() + "\n\n";
     textOutput += "Chapter: " + chapters[currentChapter] + "\n";
+    textOutput += "Force disposition: " + forceDispositions[currentForceDisposition] + "\n";
     textOutput += "Points limit: " + currentPointsLimit + "\n\n";
     let total = 0;
     currentRoster.forEach((u, i) => {
@@ -1790,7 +2064,12 @@ function importData(event) {
         draftRestoreFailed = false;
         currentChapter = Object.prototype.hasOwnProperty.call(chapters, parsed.chapter) ? parsed.chapter : currentChapter;
         chapterSelectEl.value = currentChapter;
+        currentForceDisposition = Object.prototype.hasOwnProperty.call(forceDispositions, parsed.forceDisposition)
+          ? parsed.forceDisposition
+          : "take_and_hold";
+        forceDispositionSelectEl.value = currentForceDisposition;
         applyChapterTheme(currentChapter);
+        updateSetupSymbols();
         const legacyDetachment = Object.prototype.hasOwnProperty.call(detachments, parsed.detachment) &&
           isDetachmentAvailableForChapter(parsed.detachment, currentChapter)
           ? parsed.detachment
@@ -1834,9 +2113,8 @@ function importData(event) {
           return {
             instanceId: item.instanceId,
             unitId: item.unitId,
-            name: item.name,
+            ...getUnitModelCountData(unit || { name: item.name, points: item.points }, item.modelCount),
             role: item.role,
-            points: item.points,
             canBeWarlord,
             canTakeEnhancement,
             chapter: unit && unit.chapter || null,
