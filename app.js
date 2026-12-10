@@ -320,6 +320,11 @@ function init() {
     button.addEventListener("click", () => activateMobilePanel(button.dataset.panel));
   });
   activateMobilePanel("panel-roster");
+  window.setTimeout(() => {
+    document.body.classList.add("header-shining");
+    window.setTimeout(() => document.body.classList.remove("header-shining"), 900);
+  }, 1000);
+  window.setTimeout(() => document.body.classList.add("header-dismissed"), 2000);
 }
 
 function captureBuilderState() {

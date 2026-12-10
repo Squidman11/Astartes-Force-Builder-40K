@@ -36,6 +36,17 @@ header {
   margin-bottom: 25px; 
   border-bottom: 3px solid var(--primary); 
   padding-bottom: 15px; 
+  max-height: 160px;
+  overflow: hidden;
+  transition: max-height 0.5s ease, margin 0.5s ease, padding 0.5s ease, border-width 0.5s ease, opacity 0.5s ease;
+}
+
+.header-dismissed header {
+  max-height: 0;
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom-width: 0;
+  opacity: 0;
 }
 
 header h1 { 
@@ -43,6 +54,22 @@ header h1 {
   color: var(--accent); 
   text-transform: uppercase; 
   letter-spacing: 2px; 
+}
+
+.header-shining header h1 {
+  background-image: linear-gradient(110deg, var(--accent) 0%, var(--accent) 43%, #fff 50%, var(--accent) 57%, var(--accent) 100%);
+  background-size: 250% 100%;
+  background-position: 100% center;
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: title-shine 0.85s ease-out;
+}
+
+@keyframes title-shine {
+  to {
+    background-position: 0% center;
+  }
 }
 
 header p {
@@ -1022,6 +1049,14 @@ button:hover {
     margin: 14mm;
   }
 
+  .header-dismissed header {
+    max-height: none;
+    margin-bottom: 14px;
+    padding-bottom: 15px;
+    border-bottom-width: 3px;
+    opacity: 1;
+  }
+
   body {
     padding: 0;
     background: #fff;
@@ -1036,6 +1071,11 @@ button:hover {
   header h1,
   header p {
     color: #111;
+  }
+
+  header h1 {
+    background: none;
+    -webkit-text-fill-color: currentColor;
   }
 
   .main-layout {
@@ -1143,6 +1183,18 @@ button:hover {
   .roster-item .attachment-summary,
   .warlord-badge {
     color: #111;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  header {
+    transition: none;
+  }
+
+  .header-shining header h1 {
+    background: none;
+    -webkit-text-fill-color: var(--accent);
+    animation: none;
   }
 }
 
