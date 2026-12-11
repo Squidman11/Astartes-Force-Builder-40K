@@ -337,7 +337,8 @@ function captureBuilderState() {
     selectedInstanceId,
     units: currentRoster.map(item => ({
       ...item,
-      enhancement: item.enhancement ? { ...item.enhancement } : null
+      enhancement: item.enhancement ? { ...item.enhancement } : null,
+      wargearSelections: cloneWargearSelections(item.wargearSelections)
     }))
   };
 }
@@ -348,7 +349,54 @@ function getLeaderKeywordTypes(unitId) {
     .map(([type]) => type);
 }
 
-function canJoinAnotherLeader(firstUnitId, secondUnitId) {
+function normalizeWargearName(name) {
+  return String(name).toLowerCase().replace(/[^a-z0-9]/g, "");
+}
+
+function hasConflictingWargearSelection(item, group, selections = item.wargearSelections || {}) {
+  return (group.exclusiveWith || []).some(groupId =>
+    selections[groupId] && selections[groupId].option
+  );
+}
+
+function getLeaderWargearLoadout(item, selections = item.wargearSelections || {}) {
+  const inventory = leaderWargearInventory[item.unitId];
+  if (!inventory) return { ranged: [], melee: [], other: [] };
+
+  const groups = unitWargearOptions[item.unitId] || [];
+  const replacedGear = new Set();
+  groups.forEach(group => (group.replaces || []).forEach(name => {
+    replacedGear.add(normalizeWargearName(name));
+  }));
+  const equipment = {
+    ranged: (inventory.ranged || []).filter(name => !replacedGear.has(normalizeWargearName(name))),
+    melee: (inventory.melee || []).filter(name => !replacedGear.has(normalizeWargearName(name))),
+    other: (inventory.other || []).filter(name => !replacedGear.has(normalizeWargearName(name)))
+  };
+  const selectionItem = { ...item, wargearSelections: selections };
+
+  groups.forEach(group => {
+    if (hasConflictingWargearSelection(selectionItem, group, selections)) return;
+    const selection = selections[group.id];
+    const option = selection ? selection.option : group.defaultOption;
+    const profile = group.loadouts && group.loadouts[option];
+    if (!profile) {
+      throw new Error("Missing leader wargear profile for " + option + " on " + item.unitId + ".");
+    }
+    ["ranged", "melee", "other"].forEach(category => {
+      equipment[category].push(...(profile[category] || []));
+    });
+  });
+
+  return equipment;
+}
+
+function getLeaderEquippedWargear(item, selections = item.wargearSelections || {}) {
+  const equipment = getLeaderWargearLoadout(item, selections);
+  return [...equipment.ranged, ...equipment.melee, ...equipment.other];
+}
+
+function canJoinAnotherLeader(firstUnitId, secondUnitId, bodyguardUnitId) {
   const firstRules = leaderEligibility[firstUnitId];
   const secondRules = leaderEligibility[secondUnitId];
   const firstTypes = getLeaderKeywordTypes(firstUnitId);
@@ -357,7 +405,20 @@ function canJoinAnotherLeader(firstUnitId, secondUnitId) {
     firstRules.canJoinWith.some(type => secondTypes.includes(type));
   const secondAllowsPairing = secondRules && secondRules.canJoinWith &&
     secondRules.canJoinWith.some(type => firstTypes.includes(type));
-  return Boolean(firstAllowsPairing || secondAllowsPairing);
+  const firstAllowsSpecificPairing = firstRules && firstRules.canJoinWithSpecific &&
+    firstRules.canJoinWithSpecific.some(pair =>
+      pair.leaderUnitId === secondUnitId && pair.bodyguardUnitIds.includes(bodyguardUnitId)
+    );
+  const secondAllowsSpecificPairing = secondRules && secondRules.canJoinWithSpecific &&
+    secondRules.canJoinWithSpecific.some(pair =>
+      pair.leaderUnitId === firstUnitId && pair.bodyguardUnitIds.includes(bodyguardUnitId)
+    );
+  return Boolean(
+    firstAllowsPairing ||
+    secondAllowsPairing ||
+    firstAllowsSpecificPairing ||
+    secondAllowsSpecificPairing
+  );
 }
 
 function canAttachLeaderToBodyguard(leader, bodyguard, alreadyAttachedLeaders = []) {
@@ -365,9 +426,17 @@ function canAttachLeaderToBodyguard(leader, bodyguard, alreadyAttachedLeaders = 
   if (!rules || !rules.bodyguardUnitIds.includes(bodyguard.unitId) || leader === bodyguard) {
     return false;
   }
+  const requirement = rules.bodyguardRequirements &&
+    rules.bodyguardRequirements[bodyguard.unitId];
+  if (requirement) {
+    const requiredWargear = normalizeWargearName(requirement.requiredWargear);
+    if (!getLeaderEquippedWargear(leader).some(name =>
+      normalizeWargearName(name).includes(requiredWargear)
+    )) return false;
+  }
   if (alreadyAttachedLeaders.length === 0) return true;
   return alreadyAttachedLeaders.length === 1 &&
-    canJoinAnotherLeader(leader.unitId, alreadyAttachedLeaders[0].unitId);
+    canJoinAnotherLeader(leader.unitId, alreadyAttachedLeaders[0].unitId, bodyguard.unitId);
 }
 
 function sanitizeLeaderAttachments(roster) {
@@ -492,7 +561,12 @@ function restoreBuilderState(state) {
       ...unitSize,
       enhancement: item.enhancement
         ? { ...item.enhancement, detachmentId: enhancementDetachmentId }
-        : null
+        : null,
+      wargearSelections: normalizeWargearSelections(
+        item.unitId,
+        item.wargearSelections,
+        unitSize.modelCount || item.modelCount
+      )
     };
   });
   sanitizeLeaderAttachments(currentRoster);
@@ -763,6 +837,11 @@ function loadDraft() {
         enhancement: enhancement
           ? { ...enhancement, detachmentId: enhancementDetachmentId }
           : null,
+        wargearSelections: normalizeWargearSelections(
+          unit.id,
+          savedItem.wargearSelections,
+          unitSize.modelCount
+        ),
         notes: typeof savedItem.notes === "string" ? savedItem.notes : "",
         attachedToInstanceId: typeof savedItem.attachedToInstanceId === "string"
           ? savedItem.attachedToInstanceId
@@ -810,6 +889,7 @@ function saveDraft() {
         modelCount: item.modelCount,
         isWarlord: item.isWarlord,
         enhancement: item.enhancement,
+        wargearSelections: cloneWargearSelections(item.wargearSelections),
         notes: item.notes || "",
         attachedToInstanceId: item.attachedToInstanceId || null
       }))
@@ -974,6 +1054,301 @@ function getUnitModelCountData(unit, requestedModelCount) {
     name: unit.name,
     points
   };
+}
+
+function getMaxWargearSelectionCount(item, group, selections = item.wargearSelections || {}) {
+  if (group.modelIndex && group.modelIndex > item.modelCount) return 0;
+
+  const configuredMaximum = group.maxSelectionsByModelCount;
+  let maximum = configuredMaximum &&
+    Number.isSafeInteger(configuredMaximum[item.modelCount])
+    ? configuredMaximum[item.modelCount]
+    : 1;
+
+  if (group.selectionPool) {
+    const poolMaximums = group.poolMaxSelectionsByModelCount;
+    const poolMaximum = poolMaximums &&
+      Number.isSafeInteger(poolMaximums[item.modelCount])
+      ? poolMaximums[item.modelCount]
+      : maximum;
+    const groups = unitWargearOptions[item.unitId] || [];
+    const otherSelections = groups.reduce((total, otherGroup) => {
+      if (otherGroup.id === group.id || otherGroup.selectionPool !== group.selectionPool) return total;
+      const selection = selections[otherGroup.id];
+      return total + (selection && Number.isSafeInteger(selection.count) ? selection.count : 0);
+    }, 0);
+    maximum = Math.min(maximum, Math.max(0, poolMaximum - otherSelections));
+  }
+
+  return maximum;
+}
+
+function normalizeWargearSelections(unitId, selections, modelCount) {
+  if (!selections || typeof selections !== "object" || Array.isArray(selections)) return {};
+
+  const item = { unitId, modelCount, wargearSelections: {} };
+  (unitWargearOptions[unitId] || []).forEach(group => {
+    const selection = selections[group.id];
+    if (
+      !selection ||
+      typeof selection.option !== "string" ||
+      !group.options.includes(selection.option) ||
+      hasConflictingWargearSelection(item, group)
+    ) return;
+
+    const count = Number.isSafeInteger(selection.count) ? selection.count : 1;
+    const maximum = getMaxWargearSelectionCount(item, group, item.wargearSelections);
+    if (count < 1 || count > maximum) return;
+    item.wargearSelections[group.id] = { option: selection.option, count };
+    if (hasInvalidWargearSelections(item, modelCount)) {
+      delete item.wargearSelections[group.id];
+    }
+  });
+  return item.wargearSelections;
+}
+
+function cloneWargearSelections(selections) {
+  return Object.keys(selections || {}).reduce((copy, groupId) => {
+    copy[groupId] = { ...selections[groupId] };
+    return copy;
+  }, {});
+}
+
+function hasInvalidWargearSelections(item, modelCount) {
+  const selections = item.wargearSelections || {};
+  const resizedItem = { ...item, modelCount };
+  const groups = unitWargearOptions[item.unitId] || [];
+  if (groups.some(group =>
+    selections[group.id] && hasConflictingWargearSelection(resizedItem, group, selections)
+  )) return true;
+  if (groups.some(group => {
+    const selection = selections[group.id];
+    return selection && (
+      !group.options.includes(selection.option) ||
+      !Number.isSafeInteger(selection.count) ||
+      selection.count < 1 ||
+      selection.count > getMaxWargearSelectionCount(resizedItem, group, selections)
+    );
+  })) return true;
+
+  const inventory = leaderWargearInventory[item.unitId];
+  if (!inventory || !inventory.maxGearCounts) return false;
+  const equipment = getLeaderEquippedWargear(resizedItem, selections)
+    .map(normalizeWargearName);
+  return Object.entries(inventory.maxGearCounts).some(([name, maximum]) => {
+    const gearName = normalizeWargearName(name);
+    return equipment.filter(equippedName => equippedName.includes(gearName)).length > maximum;
+  });
+}
+
+function getWargearSelectionSummary(item) {
+  return (unitWargearOptions[item.unitId] || [])
+    .map(group => {
+      const selection = item.wargearSelections && item.wargearSelections[group.id];
+      return selection
+        ? group.name + " -> " + selection.option +
+          (selection.count > 1 ? " (" + selection.count + " models)" : "")
+        : "";
+    })
+    .filter(Boolean);
+}
+
+function createWargearControls(group, item) {
+  const currentSelection = item.wargearSelections &&
+    item.wargearSelections[group.id];
+  const maximum = getMaxWargearSelectionCount(item, group);
+  const controls = document.createElement("div");
+  controls.className = "wargear-controls";
+  const optionSelect = document.createElement("select");
+  optionSelect.setAttribute("aria-label", group.name);
+  optionSelect.add(new Option(group.defaultOption || "Choose an option", ""));
+  group.options.forEach(optionName => {
+    optionSelect.add(new Option(optionName, optionName, false,
+      Boolean(currentSelection && currentSelection.option === optionName)));
+  });
+  optionSelect.disabled = (maximum === 0 && !currentSelection) ||
+    (hasConflictingWargearSelection(item, group) && !currentSelection);
+  optionSelect.addEventListener("change", event => {
+    const existingCount = currentSelection ? currentSelection.count : 0;
+    updateWargearSelection(
+      item.instanceId,
+      group.id,
+      event.target.value,
+      group.maxSelectionsByModelCount ? Math.max(existingCount, 1) : 1
+    );
+  });
+  controls.appendChild(optionSelect);
+
+  if (maximum > 1) {
+    const countLabel = document.createElement("label");
+    countLabel.className = "wargear-count";
+    countLabel.textContent = "Models";
+    const countInput = document.createElement("input");
+    countInput.type = "number";
+    countInput.min = "0";
+    countInput.max = String(maximum);
+    countInput.step = "1";
+    countInput.value = String(currentSelection ? currentSelection.count : 0);
+    countInput.disabled = !currentSelection;
+    countInput.setAttribute("aria-label", "Models using " + group.name);
+    countInput.addEventListener("change", event => {
+      const count = Number(event.target.value);
+      updateWargearSelection(
+        item.instanceId,
+        group.id,
+        count === 0 ? "" : currentSelection && currentSelection.option,
+        count
+      );
+    });
+    countLabel.appendChild(countInput);
+    controls.appendChild(countLabel);
+  }
+
+  return controls;
+}
+
+function renderVehicleWargearItem(item, entry, groupsById) {
+  const row = document.createElement("li");
+  if (typeof entry === "string") {
+    row.className = "vehicle-wargear-fixed";
+    row.textContent = entry;
+    return row;
+  }
+
+  const group = groupsById[entry.groupId];
+  if (!group) {
+    throw new Error("Missing vehicle wargear group " + entry.groupId + " for " + item.unitId + ".");
+  }
+  if (group.modelIndex && group.modelIndex > item.modelCount) return null;
+
+  row.className = "vehicle-wargear-choice";
+  const groupLabel = document.createElement("span");
+  groupLabel.className = "vehicle-wargear-slot-label";
+  groupLabel.textContent = group.name;
+  row.appendChild(groupLabel);
+  if (group.rule) {
+    const rule = document.createElement("small");
+    rule.className = "wargear-rule";
+    rule.textContent = group.rule;
+    row.appendChild(rule);
+  }
+  row.appendChild(createWargearControls(group, item));
+  return row;
+}
+
+function renderVehicleWargear(item, section) {
+  const inventory = vehicleWargearInventory[item.unitId];
+  if (!inventory) {
+    throw new Error("Missing vehicle wargear inventory for " + item.unitId + ".");
+  }
+
+  const groupsById = (unitWargearOptions[item.unitId] || []).reduce((groups, group) => {
+    groups[group.id] = group;
+    return groups;
+  }, {});
+  const equipment = {
+    ranged: (inventory.ranged || []).slice(),
+    melee: (inventory.melee || []).slice(),
+    other: (inventory.other || []).slice()
+  };
+
+  if (inventory.loadoutGroup) {
+    const group = groupsById[inventory.loadoutGroup];
+    if (!group || !group.loadouts) {
+      throw new Error("Missing combined loadout data for " + item.unitId + ".");
+    }
+    const loadout = item.wargearSelections &&
+      item.wargearSelections[group.id];
+    const loadoutName = loadout ? loadout.option : group.defaultOption;
+    const profile = group.loadouts[loadoutName];
+    if (!profile) {
+      throw new Error("Missing weapon profile for " + loadoutName + " on " + item.unitId + ".");
+    }
+
+    const loadoutSection = document.createElement("div");
+    loadoutSection.className = "wargear-option-group vehicle-loadout-control";
+    addInfoText(loadoutSection, "h4", group.name);
+    loadoutSection.appendChild(createWargearControls(group, item));
+    section.appendChild(loadoutSection);
+    ["ranged", "melee", "other"].forEach(category => {
+      equipment[category].push(...(profile[category] || []));
+    });
+  }
+
+  [
+    { key: "ranged", title: "Ranged weapons" },
+    { key: "melee", title: "Melee weapons" },
+    { key: "other", title: "Other wargear" }
+  ].forEach(category => {
+    const entries = equipment[category.key];
+    if (category.key === "other" && entries.length === 0) return;
+
+    addInfoText(section, "h4", category.title);
+    const list = document.createElement("ul");
+    list.className = "vehicle-wargear-list";
+    if (entries.length === 0) {
+      const emptyRow = document.createElement("li");
+      emptyRow.className = "vehicle-wargear-empty";
+      emptyRow.textContent = "None";
+      list.appendChild(emptyRow);
+    } else {
+      entries.forEach(entry => {
+        const row = renderVehicleWargearItem(item, entry, groupsById);
+        if (row) list.appendChild(row);
+      });
+    }
+    section.appendChild(list);
+  });
+}
+
+function renderLeaderWargear(item, section) {
+  const inventory = leaderWargearInventory[item.unitId];
+  if (!inventory) {
+    throw new Error("Missing leader wargear inventory for " + item.unitId + ".");
+  }
+
+  const equipment = getLeaderWargearLoadout(item);
+  [
+    { key: "ranged", title: "Ranged weapons" },
+    { key: "melee", title: "Melee weapons" },
+    { key: "other", title: "Other wargear" }
+  ].forEach(category => {
+    const entries = equipment[category.key];
+    if (category.key === "other" && entries.length === 0) return;
+
+    addInfoText(section, "h4", category.title);
+    const list = document.createElement("ul");
+    list.className = "vehicle-wargear-list";
+    if (entries.length === 0) {
+      const emptyRow = document.createElement("li");
+      emptyRow.className = "vehicle-wargear-empty";
+      emptyRow.textContent = "None";
+      list.appendChild(emptyRow);
+    } else {
+      entries.forEach(entry => {
+        const row = document.createElement("li");
+        row.className = "vehicle-wargear-fixed";
+        row.textContent = entry;
+        list.appendChild(row);
+      });
+    }
+    section.appendChild(list);
+  });
+
+  const groups = unitWargearOptions[item.unitId] || [];
+  if (groups.length === 0) return;
+  addInfoText(section, "h4", "Wargear options");
+  groups.forEach(group => {
+    const groupDiv = document.createElement("div");
+    groupDiv.className = "wargear-option-group";
+    addInfoText(groupDiv, "h4", group.name);
+    if (group.rule) addInfoText(groupDiv, "small", group.rule, "wargear-rule");
+    if (hasConflictingWargearSelection(item, group)) {
+      addInfoText(groupDiv, "small", "Clear the other selected option before using this loadout.", "wargear-rule");
+    }
+    groupDiv.appendChild(createWargearControls(group, item));
+    section.appendChild(groupDiv);
+  });
 }
 
 function getDetachmentPointTotal(detachmentIds = selectedDetachments) {
@@ -1348,6 +1723,7 @@ function addToRoster(unit) {
     chapter: unit.chapter || null,
     isWarlord: false,
     notes: "",
+    wargearSelections: {},
     attachedToInstanceId: null
   };
 
@@ -1365,6 +1741,11 @@ function changeModelCount(instanceId, requestedModelCount) {
 
   const nextSize = getUnitModelCountData(unit, requestedModelCount);
   if (nextSize.modelCount === item.modelCount) return;
+  if (hasInvalidWargearSelections(item, nextSize.modelCount)) {
+    showInlineError("Reduce or clear this unit's wargear selections before changing its model count.");
+    renderRoster();
+    return;
+  }
   const pointsWithoutItem = currentRoster.reduce((total, rosterItem) =>
     total + (rosterItem === item ? 0 : rosterItem.points + getEnhancementPoints(rosterItem)), 0
   );
@@ -1397,6 +1778,51 @@ function removeFromRoster(e, instanceId) {
   }
   renderRoster();
   renderConfigurator();
+}
+
+function duplicateRosterUnit(instanceId) {
+  const source = currentRoster.find(item => item.instanceId === instanceId);
+  const unit = source && masterUnits.find(option => option.id === source.unitId);
+  if (!source || !unit) return;
+
+  const duplicateCount = currentRoster.filter(item => item.unitId === source.unitId).length;
+  const maxAllowed = unit.isEpicHero ? 1 : unit.role === "Battleline" ? 6 : 3;
+  if (duplicateCount >= maxAllowed) {
+    showInlineError(unit.isEpicHero
+      ? "Command Error: You can only include a maximum of 1 instance of the Epic Hero " + unit.name + "."
+      : "Deployment Error: You cannot field more than " + maxAllowed + " instances of " + unit.name + " in Matched Play.");
+    return;
+  }
+
+  const currentTotalPoints = currentRoster.reduce(
+    (total, item) => total + item.points + getEnhancementPoints(item),
+    0
+  );
+  if (currentTotalPoints + source.points > currentPointsLimit) {
+    showInlineError("Duplicating " + source.name + " (" + source.points +
+      " pts) would exceed the " + currentPointsLimit + " points limit.");
+    return;
+  }
+
+  let newInstanceId;
+  do {
+    newInstanceId = "inst_" + Date.now() + Math.floor(Math.random() * 1000);
+  } while (currentRoster.some(item => item.instanceId === newInstanceId));
+
+  pushUndoSnapshot();
+  currentRoster.push({
+    ...source,
+    instanceId: newInstanceId,
+    isWarlord: false,
+    enhancement: null,
+    notes: "",
+    wargearSelections: cloneWargearSelections(source.wargearSelections),
+    attachedToInstanceId: null
+  });
+  selectedInstanceId = newInstanceId;
+  renderRoster();
+  renderConfigurator();
+  showSelectedUnitOptions();
 }
 
 function selectRosterItem(instanceId) {
@@ -1467,6 +1893,65 @@ function updateEnhancement(instanceId, enhancementValue) {
   renderConfigurator();
 }
 
+function updateWargearSelection(instanceId, groupId, optionName, requestedCount) {
+  const item = currentRoster.find(rosterItem => rosterItem.instanceId === instanceId);
+  const group = item && (unitWargearOptions[item.unitId] || [])
+    .find(optionGroup => optionGroup.id === groupId);
+  if (!item || !group) return;
+
+  const nextSelections = cloneWargearSelections(item.wargearSelections);
+  if (!optionName) {
+    delete nextSelections[group.id];
+  } else {
+    if (!group.options.includes(optionName)) {
+      showInlineError("That wargear option is not available for this unit.");
+      renderConfigurator();
+      return;
+    }
+
+    const count = group.maxSelectionsByModelCount
+      ? Number(requestedCount)
+      : 1;
+    const maximum = getMaxWargearSelectionCount(item, group, item.wargearSelections);
+    if (!Number.isSafeInteger(count) || count < 1 || count > maximum) {
+      showInlineError("That wargear selection exceeds the number allowed for this unit.");
+      renderConfigurator();
+      return;
+    }
+    nextSelections[group.id] = { option: optionName, count };
+    if (hasInvalidWargearSelections({ ...item, wargearSelections: nextSelections }, item.modelCount)) {
+      showInlineError("That wargear selection exceeds this unit's wargear restrictions.");
+      renderConfigurator();
+      return;
+    }
+  }
+
+  if (item.attachedToInstanceId) {
+    const bodyguard = currentRoster.find(rosterItem =>
+      rosterItem.instanceId === item.attachedToInstanceId
+    );
+    const otherAttachedLeaders = currentRoster.filter(rosterItem =>
+      rosterItem !== item &&
+      rosterItem.attachedToInstanceId === item.attachedToInstanceId
+    );
+    if (!bodyguard || !canAttachLeaderToBodyguard(
+      { ...item, wargearSelections: nextSelections },
+      bodyguard,
+      otherAttachedLeaders
+    )) {
+      showInlineError("That wargear selection would make this leader ineligible for its attached unit.");
+      renderConfigurator();
+      return;
+    }
+  }
+
+  if (JSON.stringify(item.wargearSelections || {}) === JSON.stringify(nextSelections)) return;
+  pushUndoSnapshot();
+  item.wargearSelections = nextSelections;
+  renderRoster();
+  renderConfigurator();
+}
+
 function getEnhancementPoints(item) {
   return item.enhancement ? item.enhancement.points : 0;
 }
@@ -1499,6 +1984,7 @@ function renderRoster() {
         '<div class="actions">' +
           '<span style="font-size: 0.8rem; font-weight:bold; align-self:center; color: var(--accent); margin-right:auto;">' + itemTotal + ' pts</span>' +
           (item.canBeWarlord ? '<label class="warlord-toggle"><input type="checkbox" class="warlord-checkbox"' + (item.isWarlord ? ' checked' : '') + '> Warlord</label>' : '') +
+          '<button type="button" class="duplicate-btn">Duplicate</button>' +
           '<button class="btn-danger remove-btn">Delete</button>' +
         '</div>';
       const unit = masterUnits.find(option => option.id === item.unitId);
@@ -1511,7 +1997,8 @@ function renderRoster() {
         unit.modelCounts.forEach(modelCount => {
           const optionSize = getUnitModelCountData(unit, modelCount);
           const option = new Option(
-            modelCount + " models (" + optionSize.points + " pts)",
+            modelCount + (modelCount === 1 ? " model" : " models") +
+              " (" + optionSize.points + " pts)",
             String(modelCount),
             false,
             modelCount === item.modelCount
@@ -1524,6 +2011,13 @@ function renderRoster() {
         );
         modelCountLabel.appendChild(modelCountSelect);
         div.insertBefore(modelCountLabel, div.querySelector(".actions"));
+      }
+      const selectedWargear = getWargearSelectionSummary(item);
+      if (selectedWargear.length > 0) {
+        const wargearSummary = document.createElement("p");
+        wargearSummary.className = "wargear-summary";
+        wargearSummary.textContent = "Wargear: " + selectedWargear.join(", ");
+        div.insertBefore(wargearSummary, div.querySelector(".actions"));
       }
       if (item.notes) {
         const notePreview = document.createElement("p");
@@ -1556,6 +2050,10 @@ function renderRoster() {
         warlordCheckbox.addEventListener("click", e => e.stopPropagation());
         warlordCheckbox.addEventListener("change", e => updateWarlord(item.instanceId, e.target.checked));
       }
+      div.querySelector(".duplicate-btn").addEventListener("click", e => {
+        e.stopPropagation();
+        duplicateRosterUnit(item.instanceId);
+      });
       div.querySelector(".remove-btn").addEventListener("click", (e) => removeFromRoster(e, item.instanceId));
       const printedNote = document.createElement("p");
       printedNote.className = "print-only";
@@ -1772,16 +2270,6 @@ function renderRelativeInfo(item) {
   notesField.appendChild(printedNote);
   relativeInfoContentEl.appendChild(notesField);
 
-  if (item.enhancement) {
-    addInfoText(relativeInfoContentEl, "h3", "Enhancement: " + item.enhancement.name);
-    addInfoText(
-      relativeInfoContentEl,
-      "p",
-      item.enhancement.points + " pts in " +
-        detachments[getEnhancementDetachmentId(item.enhancement)].name +
-        ". This is a character upgrade; consult the current detachment rules for its exact ability."
-    );
-  }
 }
 
 function renderConfigurator() {
@@ -1797,6 +2285,36 @@ function renderConfigurator() {
 
   renderUnitOptionsHeading(activeItem);
   renderRelativeInfo(activeItem);
+
+  const wargearSection = document.createElement("section");
+  wargearSection.className = "unit-option-section";
+  const activeUnit = masterUnits.find(unit => unit.id === activeItem.unitId);
+  if (activeUnit && activeUnit.role === "Vehicle") {
+    addInfoText(wargearSection, "h3", "Wargear");
+    renderVehicleWargear(activeItem, wargearSection);
+  } else if (leaderWargearInventory[activeItem.unitId]) {
+    addInfoText(wargearSection, "h3", "Wargear");
+    renderLeaderWargear(activeItem, wargearSection);
+  } else {
+    addInfoText(wargearSection, "h3", "Wargear options");
+    const wargearGroups = unitWargearOptions[activeItem.unitId] || [];
+    if (wargearGroups.length === 0) {
+      addInfoText(wargearSection, "p", "This unit has no selectable wargear options.", "placeholder-text");
+    } else {
+      wargearGroups
+        .filter(group => !group.modelIndex || group.modelIndex <= activeItem.modelCount)
+        .forEach(group => {
+      const groupDiv = document.createElement("div");
+      groupDiv.className = "wargear-option-group";
+      addInfoText(groupDiv, "h4", group.name);
+      if (group.rule) addInfoText(groupDiv, "small", group.rule, "wargear-rule");
+
+      groupDiv.appendChild(createWargearControls(group, activeItem));
+      wargearSection.appendChild(groupDiv);
+    });
+    }
+  }
+  configuratorWorkspaceEl.appendChild(wargearSection);
 
   if (activeItem.canTakeEnhancement) {
     const enhancementDiv = document.createElement("div");
@@ -1888,12 +2406,12 @@ function renderLeaderAttachment(leader) {
   select.addEventListener("change", event => updateLeaderAttachment(leader.instanceId, event.target.value));
   section.appendChild(select);
   const note = document.createElement("small");
-  note.textContent = "Eligibility is based on the community-maintained 10th-edition datasheet index and may not reflect every current datasheet or FAQ. Verify the official rules before play. A second Leader is offered only for listed exceptions; Captain pairings requiring untracked wargear are omitted.";
+  note.textContent = "Leader eligibility and wargear options are based on 10th-edition datasheets; verify the current official rules and FAQs before play. Only units represented in this builder are listed, and second-Leader attachments are limited to listed exceptions.";
   const indexLink = document.createElement("a");
   indexLink.href = "https://wahapedia.ru/wh40k10ed/factions/space-marines/";
   indexLink.target = "_blank";
   indexLink.rel = "noopener noreferrer";
-  indexLink.textContent = "Datasheet index";
+  indexLink.textContent = "Datasheets";
   note.appendChild(document.createTextNode(" "));
   note.appendChild(indexLink);
   const sourceLink = document.createElement("a");
@@ -2010,6 +2528,7 @@ function exportData(type) {
         chapter: item.chapter,
         isWarlord: item.isWarlord,
         enhancement: item.enhancement,
+        wargearSelections: cloneWargearSelections(item.wargearSelections),
         notes: item.notes || "",
         attachedToInstanceId: item.attachedToInstanceId || null
       }))
@@ -2038,6 +2557,9 @@ function exportData(type) {
         textOutput += "   - Enhancement: " + u.enhancement.name + " (" + enhancementPoints +
           " pts, " + detachments[getEnhancementDetachmentId(u.enhancement)].name + ")\n";
       }
+      getWargearSelectionSummary(u).forEach(selection => {
+        textOutput += "   - Wargear: " + selection + "\n";
+      });
       if (u.attachedToInstanceId) {
         const bodyguard = currentRoster.find(item => item.instanceId === u.attachedToInstanceId);
         if (bodyguard) textOutput += "   - Attached to: " + bodyguard.name + "\n";
@@ -2126,6 +2648,11 @@ function importData(event) {
             enhancement: enhancement
               ? { ...enhancement, detachmentId: enhancementDetachmentId }
               : null,
+            wargearSelections: normalizeWargearSelections(
+              item.unitId,
+              item.wargearSelections,
+              item.modelCount
+            ),
             isWarlord: canBeWarlord && item.isWarlord === true,
             notes: typeof item.notes === "string" ? item.notes : "",
             attachedToInstanceId: typeof item.attachedToInstanceId === "string"

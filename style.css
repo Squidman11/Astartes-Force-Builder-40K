@@ -493,6 +493,127 @@ button:disabled {
   font-size: 0.75rem;
 }
 
+.unit-option-section {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-color);
+}
+
+.unit-option-section h3 {
+  margin-bottom: 5px;
+  color: var(--accent);
+}
+
+.unit-option-section > h4 {
+  margin: 12px 0 6px;
+  color: var(--panel-heading);
+  font-size: 0.84rem;
+}
+
+.unit-option-section p + p {
+  margin-top: 4px;
+}
+
+.wargear-option-group {
+  margin-top: 10px;
+  padding: 10px;
+  border: 1px solid var(--border-color);
+  border-radius: 5px;
+  background: var(--inner-bg);
+}
+
+.wargear-option-group h4 {
+  margin-bottom: 3px;
+  color: var(--panel-heading);
+  font-size: 0.84rem;
+}
+
+.wargear-rule {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--text-muted);
+  font-size: 0.72rem;
+}
+
+.wargear-controls {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.wargear-controls label {
+  display: block;
+  min-width: 0;
+  color: var(--text-muted);
+  font-size: 0.72rem;
+}
+
+.wargear-controls select:first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.wargear-controls select,
+.wargear-controls input {
+  width: 100%;
+  margin-top: 3px;
+  padding: 6px;
+  border: 1px solid var(--border-muted);
+  border-radius: 4px;
+  background: var(--panel-bg);
+  color: var(--text);
+}
+
+.wargear-controls .wargear-count {
+  width: 76px;
+}
+
+.vehicle-loadout-control {
+  margin-bottom: 12px;
+}
+
+.vehicle-wargear-list {
+  display: grid;
+  gap: 6px;
+  margin: 6px 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.vehicle-wargear-list li {
+  padding: 8px;
+  border: 1px solid var(--border-color);
+  border-radius: 5px;
+  background: var(--inner-bg);
+}
+
+.vehicle-wargear-fixed,
+.vehicle-wargear-empty {
+  color: var(--text);
+  font-size: 0.82rem;
+}
+
+.vehicle-wargear-empty {
+  color: var(--text-muted);
+}
+
+.vehicle-wargear-slot-label {
+  display: block;
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-weight: bold;
+}
+
+.wargear-summary {
+  margin-top: 6px;
+  color: var(--accent);
+  font-size: 0.72rem;
+}
+
+.duplicate-btn {
+  background: var(--border-muted);
+}
+
 .actions { 
   display: flex; 
   gap: 5px; 

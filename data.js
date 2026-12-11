@@ -66,7 +66,7 @@ const masterUnits = [
   { id: "red_dr", name: "Redemptor Dreadnought", role: "Vehicle", points: 170 },
   { id: "brutalis", name: "Brutalis Dreadnought", role: "Vehicle", points: 160 },
   { id: "invictor", name: "Invictor Tactical Warsuit", role: "Vehicle", points: 135 },
-  { id: "firestrike", name: "Firestrike Servo-turrets", role: "Vehicle", points: 80 },
+  { id: "firestrike", name: "Firestrike Servo-turrets", role: "Vehicle", points: 80, modelCounts: [1, 2], defaultModelCount: 1, modelCountPoints: { 1: 80, 2: 160 } },
   { id: "glad_lancer", name: "Gladiator Lancer", role: "Vehicle", points: 160 },
   { id: "glad_reaper", name: "Gladiator Reaper", role: "Vehicle", points: 165 },
   { id: "glad_valiant", name: "Gladiator Valiant", role: "Vehicle", points: 165 },
@@ -153,28 +153,29 @@ const masterUnits = [
   { id: "wulfen_storm_shields", name: "Wulfen with Storm Shields", role: "Infantry", points: 125, chapter: "space_wolves" }
 ];
 
-// Eligibility was matched against this community-maintained 10th-edition index, not fully verified against primary datasheets:
-// https://wahapedia.ru/wh40k10ed/factions/space-marines/.
-// Verify current datasheets and errata here before use: https://www.warhammer-community.com/en-gb/downloads/warhammer-40000/.
+// Bodyguard lists and pairing rules from the 10th-edition datasheet export.
 const leaderEligibility = {
   adrax_agatone: { bodyguardUnitIds: ["ass_int", "bg_vet", "company_heroes", "crusader_squad", "deathwatch_veterans", "decimus_kill_team", "fortis_kill_team", "infernus", "inner_circle_companions", "int_sq", "ster_vet", "sword_brethren", "victrix_guard"] },
   ancient: { bodyguardUnitIds: ["ass_int", "crusader_squad", "deathwatch_veterans", "decimus_kill_team", "desolation", "fortis_kill_team", "hellblasters", "infernus", "inner_circle_companions", "int_sq", "ster_vet", "sword_brethren"], canJoinWith: ["captain", "chapterMaster", "lieutenant"] },
   ancient_term: { bodyguardUnitIds: ["deathwatch_terminators", "deathwing_knights", "deathwing_terminators", "term_assault", "term_sq"], canJoinWith: ["captain", "chapterMaster", "lieutenant"] },
   apoth: { bodyguardUnitIds: ["ass_int", "crusader_squad", "deathwatch_veterans", "decimus_kill_team", "desolation", "fortis_kill_team", "hellblasters", "infernus", "inner_circle_companions", "int_sq", "ster_vet", "sword_brethren"], canJoinWith: ["captain", "chapterMaster", "lieutenant"] },
   apoth_bi: { bodyguardUnitIds: ["aggressors", "eradicators", "hv_int", "indomitor_kill_team"], canJoinWith: ["captain", "chapterMaster"] },
+  arjac_rockfist: { bodyguardUnitIds: ["wolf_guard_terminators"] },
   asmodai: { bodyguardUnitIds: ["ass_int", "bg_vet", "crusader_squad", "death_company_marines", "deathwatch_veterans", "decimus_kill_team", "fortis_kill_team", "hellblasters", "infernus", "inner_circle_companions", "int_sq", "ster_vet", "sword_brethren"] },
   astorath: { bodyguardUnitIds: ["death_company_jump"] },
   azrael: { bodyguardUnitIds: ["ass_int", "bg_vet", "crusader_squad", "deathwatch_veterans", "decimus_kill_team", "fortis_kill_team", "hellblasters", "infernus", "inner_circle_companions", "int_sq", "ster_vet", "sword_brethren"] },
   belial: { bodyguardUnitIds: ["deathwatch_terminators", "deathwing_knights", "deathwing_terminators", "term_assault", "term_sq"] },
+  bladeguard_ancient: { bodyguardUnitIds: ["bg_vet"], canJoinWith: ["captain", "chapterMaster", "lieutenant"] },
   caanok_var: { bodyguardUnitIds: ["deathwatch_terminators", "deathwing_knights", "deathwing_terminators", "term_assault", "term_sq"] },
   calgar: { bodyguardUnitIds: ["aggressors", "ass_int", "bg_vet", "company_heroes", "crusader_squad", "deathwatch_terminators", "deathwatch_veterans", "deathwing_knights", "deathwing_terminators", "decimus_kill_team", "eradicators", "fortis_kill_team", "hv_int", "indomitor_kill_team", "infernus", "inner_circle_companions", "int_sq", "ster_vet", "sword_brethren", "term_assault", "term_sq", "victrix_guard"] },
-  cap: { bodyguardUnitIds: ["ass_int", "company_heroes", "crusader_squad", "deathwatch_veterans", "decimus_kill_team", "fortis_kill_team", "infernus", "inner_circle_companions", "int_sq", "ster_vet", "sword_brethren", "victrix_guard"] },
+  cap: { bodyguardUnitIds: ["ass_int", "bg_vet", "company_heroes", "crusader_squad", "deathwatch_veterans", "decimus_kill_team", "fortis_kill_team", "hellblasters", "infernus", "inner_circle_companions", "int_sq", "ster_vet", "sword_brethren", "victrix_guard"], bodyguardRequirements: { bg_vet: { requiredWargear: "relic shield" }, hellblasters: { requiredWargear: "plasma pistol" } } },
   cap_bike: { bodyguardUnitIds: ["out_riders", "ravenwing_black_knights"] },
   cap_gravis: { bodyguardUnitIds: ["aggressors", "eradicators", "hv_int", "indomitor_kill_team"] },
   cap_jp: { bodyguardUnitIds: ["ass_jp", "sanguinary_guard", "talonstrike_kill_team", "vanguard_jp"] },
   cap_phobos: { bodyguardUnitIds: ["eliminators", "infil_sq", "reivers", "scout_sq", "spectrus_kill_team"] },
   cap_term: { bodyguardUnitIds: ["deathwatch_terminators", "deathwing_knights", "deathwing_terminators", "term_assault", "term_sq"] },
-  captain_titus: { bodyguardUnitIds: ["ass_int", "bg_vet", "company_heroes", "crusader_squad", "deathwatch_veterans", "decimus_kill_team", "fortis_kill_team", "hellblasters", "infernus", "inner_circle_companions", "int_sq", "ster_vet", "sword_brethren", "victrix_guard"] },
+  captain_titus: { bodyguardUnitIds: ["ass_int", "bg_vet", "company_heroes", "crusader_squad", "deathwatch_veterans", "decimus_kill_team", "fortis_kill_team", "hellblasters", "infernus", "inner_circle_companions", "int_sq", "ster_vet", "sword_brethren", "victrix_guard", "wardens_ultramar"] },
+  cato_sicarius: { bodyguardUnitIds: ["victrix_guard"], canJoinWithSpecific: [{ leaderUnitId: "calgar", bodyguardUnitIds: ["victrix_guard"] }] },
   chap_bike: { bodyguardUnitIds: ["out_riders", "ravenwing_black_knights"] },
   chap_jp: { bodyguardUnitIds: ["ass_jp", "death_company_jump", "talonstrike_kill_team", "vanguard_jp"] },
   chap_term: { bodyguardUnitIds: ["deathwatch_terminators", "deathwing_knights", "deathwing_terminators", "term_assault", "term_sq"] },
@@ -183,6 +184,7 @@ const leaderEligibility = {
   commander_dante: { bodyguardUnitIds: ["ass_jp", "sanguinary_guard", "talonstrike_kill_team", "vanguard_jp"] },
   crusade_ancient: { bodyguardUnitIds: ["crusader_squad", "sword_brethren"], canJoinWith: ["captain", "chapterMaster", "execrator", "lieutenant"] },
   death_company_captain: { bodyguardUnitIds: ["death_company_marines"] },
+  death_company_captain_jp: { bodyguardUnitIds: ["death_company_jump"] },
   emperors_champion: { bodyguardUnitIds: ["ass_int", "crusader_squad", "deathwatch_veterans", "decimus_kill_team", "fortis_kill_team", "inner_circle_companions", "int_sq", "ster_vet", "sword_brethren"] },
   execrator: { bodyguardUnitIds: ["crusader_squad", "sword_brethren"] },
   helbrecht: { bodyguardUnitIds: ["ass_int", "crusader_squad", "decimus_kill_team", "fortis_kill_team", "int_sq", "sword_brethren"] },
@@ -197,6 +199,7 @@ const leaderEligibility = {
   librarian: { bodyguardUnitIds: ["ass_int", "crusader_squad", "deathwatch_veterans", "decimus_kill_team", "desolation", "fortis_kill_team", "hellblasters", "infernus", "inner_circle_companions", "int_sq", "ster_vet", "sword_brethren"] },
   lieut_ph: { bodyguardUnitIds: ["infil_sq", "reivers", "spectrus_kill_team"], canJoinWith: ["captain", "chapterMaster"] },
   lieutenant: { bodyguardUnitIds: ["ass_int", "bg_vet", "company_heroes", "crusader_squad", "deathwatch_veterans", "decimus_kill_team", "fortis_kill_team", "hellblasters", "infernus", "inner_circle_companions", "int_sq", "ster_vet", "sword_brethren"], canJoinWith: ["captain", "chapterMaster"] },
+  logan_grimnar: { bodyguardUnitIds: ["wolf_guard_terminators"] },
   lysander: { bodyguardUnitIds: ["deathwatch_terminators", "deathwing_knights", "deathwing_terminators", "term_assault", "term_sq"] },
   marshal: { bodyguardUnitIds: ["ass_int", "crusader_squad", "deathwatch_veterans", "decimus_kill_team", "fortis_kill_team", "infernus", "inner_circle_companions", "int_sq", "ster_vet", "sword_brethren"] },
   njal_stormcaller: { bodyguardUnitIds: ["blood_claws", "grey_hunters", "wolf_guard_headtakers"] },
@@ -207,25 +210,140 @@ const leaderEligibility = {
   techmarine: { bodyguardUnitIds: ["ass_int", "crusader_squad", "decimus_kill_team", "desolation", "fortis_kill_team", "int_sq", "sword_brethren"] },
   tigris: { bodyguardUnitIds: ["ass_int", "bg_vet", "crusader_squad", "deathwatch_veterans", "decimus_kill_team", "desolation", "fortis_kill_team", "inner_circle_companions", "int_sq", "ster_vet", "sword_brethren"] },
   tor_garadon: { bodyguardUnitIds: ["aggressors", "eradicators", "hv_int", "indomitor_kill_team"] },
-  uriel_ventris: { bodyguardUnitIds: ["ass_int", "bg_vet", "company_heroes", "int_sq", "ster_vet"] },
   ulrik_slayer: { bodyguardUnitIds: ["blood_claws", "grey_hunters", "wolf_guard_headtakers"] },
+  uriel_ventris: { bodyguardUnitIds: ["ass_int", "bg_vet", "company_heroes", "crusader_squad", "deathwatch_veterans", "decimus_kill_team", "fortis_kill_team", "inner_circle_companions", "int_sq", "ster_vet", "sword_brethren", "victrix_guard"] },
   vulkan_hestan: { bodyguardUnitIds: ["ass_int", "company_heroes", "infernus", "victrix_guard"] },
   watch_captain_artemis: { bodyguardUnitIds: ["deathwatch_veterans", "fortis_kill_team"] },
   watch_master: { bodyguardUnitIds: ["deathwatch_veterans", "fortis_kill_team"] },
   wolf_guard_battle_leader: { bodyguardUnitIds: ["blood_claws", "grey_hunters", "wolf_guard_headtakers"] },
-  wolf_priest: { bodyguardUnitIds: ["blood_claws", "grey_hunters", "wolf_guard_headtakers"] }
+  wolf_priest: { bodyguardUnitIds: ["blood_claws", "grey_hunters", "wolf_guard_headtakers"] },
 };
+
 
 const leaderKeywordTypes = {
   captain: [
     "adrax_agatone", "belial", "caanok_var", "cap", "cap_bike", "cap_gravis", "cap_jp",
-    "cap_phobos", "cap_term", "captain_titus", "death_company_captain", "lazarus",
-    "lysander", "marshal", "ragnar_blackmane", "sammael", "suboden_khan", "tor_garadon",
-    "vulkan_hestan", "watch_captain_artemis", "watch_master"
+    "cap_phobos", "cap_term", "captain_titus", "cato_sicarius", "death_company_captain",
+    "death_company_captain_jp", "lazarus", "lysander", "marshal", "ragnar_blackmane",
+    "sammael", "suboden_khan", "tor_garadon", "uriel_ventris", "vulkan_hestan",
+    "watch_captain_artemis", "watch_master"
   ],
-  chapterMaster: ["azrael", "calgar", "commander_dante", "helbrecht", "kayvaan_shrike"],
+  chapterMaster: ["azrael", "calgar", "commander_dante", "helbrecht", "kayvaan_shrike", "logan_grimnar"],
   lieutenant: ["lieutenant", "lieut_ph"],
   execrator: ["execrator"]
+};
+
+const unitWargearOptions = {
+  int_sq: [
+    {
+      id: "sergeant-rifle",
+      name: "Sergeant's ranged weapon",
+      defaultOption: "Bolt rifle",
+      options: ["Astartes chainsword", "hand flamer", "plasma pistol", "power weapon"]
+    },
+    {
+      id: "sergeant-melee",
+      name: "Sergeant's melee weapon",
+      defaultOption: "Close combat weapon",
+      options: ["Astartes chainsword", "power fist", "power weapon", "thunder hammer"]
+    },
+    {
+      id: "grenade-launcher",
+      name: "Special weapon",
+      defaultOption: "Bolt rifle",
+      rule: "One model per 5 may take this.",
+      options: ["Astartes grenade launcher"],
+      maxSelectionsByModelCount: { 5: 1, 10: 2 }
+    }
+  ],
+  ass_int: [
+    {
+      id: "sergeant-pistol",
+      name: "Sergeant's pistol",
+      defaultOption: "Heavy bolt pistol",
+      options: ["hand flamer", "plasma pistol"]
+    },
+    {
+      id: "sergeant-melee",
+      name: "Sergeant's melee weapon",
+      defaultOption: "Astartes chainsword",
+      options: ["power fist", "power weapon", "thunder hammer"]
+    }
+  ],
+  hv_int: [
+    {
+      id: "heavy-bolter",
+      name: "Special weapon",
+      defaultOption: "Heavy bolt rifle",
+      rule: "One model per 5 may take this.",
+      options: ["heavy bolter"],
+      maxSelectionsByModelCount: { 5: 1, 10: 2 }
+    }
+  ],
+  crusader_squad: [
+    {
+      id: "sword-brother-pistol",
+      name: "Sword Brother's pistol",
+      defaultOption: "Heavy bolt pistol",
+      options: ["pyre pistol"]
+    },
+    {
+      id: "neophyte-weapons",
+      name: "Neophyte loadout",
+      defaultOption: "Bolt pistol and Astartes chainsword",
+      rule: "Any number may take this loadout.",
+      options: ["Neophyte firearm and close combat weapon"],
+      maxSelectionsByModelCount: { 10: 4, 20: 8 }
+    },
+    {
+      id: "initiate-melee",
+      name: "Initiate's weapon",
+      defaultOption: "Bolt rifle",
+      rule: "Any number may take this loadout.",
+      options: ["heavy bolt pistol and Astartes chainsword"],
+      maxSelectionsByModelCount: { 10: 5, 20: 11 },
+      selectionPool: "initiates",
+      poolMaxSelectionsByModelCount: { 10: 5, 20: 11 }
+    },
+    {
+      id: "initiate-special",
+      name: "Initiate's special weapon",
+      defaultOption: "Bolt rifle",
+      rule: "Up to 2 per 10 models; shares Initiates with the other option.",
+      options: ["heavy bolt pistol and power fist", "pyreblaster"],
+      maxSelectionsByModelCount: { 10: 2, 20: 4 },
+      selectionPool: "initiates",
+      poolMaxSelectionsByModelCount: { 10: 5, 20: 11 }
+    }
+  ],
+  blood_claws: [
+    {
+      id: "pack-leader-pistol",
+      name: "Pack Leader's pistol",
+      defaultOption: "Bolt pistol",
+      options: ["plasma pistol"]
+    },
+    {
+      id: "pack-leader-melee",
+      name: "Pack Leader's melee weapon",
+      defaultOption: "Astartes chainsword",
+      options: ["power weapon"]
+    }
+  ],
+  grey_hunters: [
+    {
+      id: "pack-leader-carbine",
+      name: "Pack Leader's ranged weapon",
+      defaultOption: "Bolt carbine",
+      options: ["plasma pistol"]
+    },
+    {
+      id: "pack-leader-melee",
+      name: "Pack Leader's melee weapon",
+      defaultOption: "Astartes chainsword",
+      options: ["power fist", "power weapon"]
+    }
+  ]
 };
 
 const detachments = {
@@ -479,6 +597,1285 @@ const detachments = {
       { name: "Lord of the Ravenwing", points: 15 },
       { name: "Tempered in Battle (Aura)", points: 10 }
     ]
+  }
+};
+
+const vehicleWargearOptions = {
+  ball_dr: [],
+  red_dr: [
+  {
+    id: "primary-weapon",
+    name: "Main weapon",
+    defaultOption: "Heavy onslaught gatling cannon",
+    options: ["Macro plasma incinerator"]
+  },
+  {
+    id: "secondary-weapon",
+    name: "Secondary weapon",
+    defaultOption: "Heavy flamer",
+    options: ["Onslaught gatling cannon"]
+  },
+  {
+    id: "grenade-launchers",
+    name: "Paired grenade launchers",
+    defaultOption: "Twin fragstorm grenade launchers",
+    options: ["Twin storm bolter"]
+  },
+  {
+    id: "icarus-rocket-pod",
+    name: "Optional rocket pod",
+    defaultOption: "Not equipped",
+    options: ["Icarus rocket pod"]
+  }
+  ],
+  brutalis: [
+  {
+    id: "ranged-weapon",
+    name: "Ranged weapon",
+    defaultOption: "Twin heavy bolter",
+    options: ["Twin multi-melta"]
+  },
+  {
+    id: "melee-loadout",
+    name: "Combined weapon loadout",
+    defaultOption: "Brutalis fists and Brutalis bolt rifles",
+    options: ["Brutalis talons"],
+    loadouts: {
+      "Brutalis fists and Brutalis bolt rifles": {
+        ranged: ["Brutalis bolt rifles"],
+        melee: ["Brutalis fists"]
+      },
+      "Brutalis talons": {
+        ranged: [],
+        melee: ["Brutalis talons"]
+      }
+    }
+  }
+  ],
+  invictor: [
+  {
+    id: "main-weapon",
+    name: "Main weapon",
+    defaultOption: "Incendium cannon",
+    options: ["Twin ironhail autocannon"]
+  }
+  ],
+  firestrike: [
+  {
+    id: "turret-1",
+    name: "Turret 1 weapon",
+    defaultOption: "Twin Firestrike las-talon",
+    options: ["Twin Firestrike autocannon"],
+    modelIndex: 1
+  },
+  {
+    id: "turret-2",
+    name: "Turret 2 weapon",
+    defaultOption: "Twin Firestrike las-talon",
+    options: ["Twin Firestrike autocannon"],
+    modelIndex: 2
+  }
+  ],
+  glad_lancer: [
+  {
+    id: "paired-secondary-weapons",
+    name: "Paired secondary weapons",
+    defaultOption: "2 storm bolters",
+    options: ["2 fragstorm grenade launchers"]
+  },
+  {
+    id: "stubber",
+    name: "Optional stubber",
+    defaultOption: "Not equipped",
+    options: ["Ironhail heavy stubber"]
+  },
+  {
+    id: "rocket-pod",
+    name: "Optional rocket pod",
+    defaultOption: "Not equipped",
+    options: ["Icarus rocket pod"]
+  }
+  ],
+  glad_reaper: [
+  {
+    id: "stubber",
+    name: "Optional stubber",
+    defaultOption: "Not equipped",
+    options: ["Ironhail heavy stubber"]
+  },
+  {
+    id: "rocket-pod",
+    name: "Optional rocket pod",
+    defaultOption: "Not equipped",
+    options: ["Icarus rocket pod"]
+  }
+  ],
+  glad_valiant: [
+  {
+    id: "stubber",
+    name: "Optional stubber",
+    defaultOption: "Not equipped",
+    options: ["Ironhail heavy stubber"]
+  },
+  {
+    id: "rocket-pod",
+    name: "Optional rocket pod",
+    defaultOption: "Not equipped",
+    options: ["Icarus rocket pod"]
+  }
+  ],
+  invader_atv: [
+  {
+    id: "main-weapon",
+    name: "Main weapon",
+    defaultOption: "Onslaught gatling cannon",
+    options: ["Multi-melta"]
+  }
+  ],
+  repulsor: [
+  {
+    id: "main-weapon",
+    name: "Main weapon",
+    defaultOption: "Heavy onslaught gatling cannon",
+    options: ["Las-talon"]
+  },
+  {
+    id: "secondary-weapon",
+    name: "Secondary weapon",
+    defaultOption: "Twin heavy bolter",
+    options: ["Twin lascannon"]
+  }
+  ],
+  impulsor: [
+  {
+    id: "paired-secondary-weapons",
+    name: "Paired secondary weapons",
+    defaultOption: "2 storm bolters",
+    options: ["2 fragstorm grenade launchers"]
+  },
+  {
+    id: "stubber",
+    name: "Optional stubber",
+    defaultOption: "Not equipped",
+    options: ["Ironhail heavy stubber"]
+  },
+  {
+    id: "top-mounted-system",
+    name: "Optional top-mounted system",
+    defaultOption: "Not equipped",
+    options: [
+      "Bellicatus missile array",
+      "Ironhail skytalon array",
+      "Orbital comms array",
+      "Shield dome"
+    ]
+  }
+  ],
+  rep_ex: [
+  {
+    id: "main-weapon",
+    name: "Main weapon",
+    defaultOption: "Macro plasma incinerator",
+    options: ["Heavy laser destroyer"]
+  },
+  {
+    id: "stubber",
+    name: "Optional stubber",
+    defaultOption: "Not equipped",
+    options: ["Ironhail heavy stubber"]
+  },
+  {
+    id: "rocket-pod",
+    name: "Optional rocket pod",
+    defaultOption: "Not equipped",
+    options: ["Icarus rocket pod"]
+  }
+  ],
+  rhino: [
+  {
+    id: "hunter-killer-missile",
+    name: "Optional missile",
+    defaultOption: "Not equipped",
+    options: ["Hunter-killer missile"]
+  }
+  ],
+  land_raider: [
+  {
+    id: "hunter-killer-missile",
+    name: "Optional missile",
+    defaultOption: "Not equipped",
+    options: ["Hunter-killer missile"]
+  },
+  {
+    id: "multi-melta",
+    name: "Optional multi-melta",
+    defaultOption: "Not equipped",
+    options: ["Multi-melta"]
+  },
+  {
+    id: "storm-bolter",
+    name: "Optional storm bolter",
+    defaultOption: "Not equipped",
+    options: ["Storm bolter"]
+  }
+  ],
+  land_raider_crusader: [
+  {
+    id: "hunter-killer-missile",
+    name: "Optional missile",
+    defaultOption: "Not equipped",
+    options: ["Hunter-killer missile"]
+  },
+  {
+    id: "multi-melta",
+    name: "Optional multi-melta",
+    defaultOption: "Not equipped",
+    options: ["Multi-melta"]
+  },
+  {
+    id: "storm-bolter",
+    name: "Optional storm bolter",
+    defaultOption: "Not equipped",
+    options: ["Storm bolter"]
+  }
+  ],
+  land_raider_redeemer: [
+  {
+    id: "hunter-killer-missile",
+    name: "Optional missile",
+    defaultOption: "Not equipped",
+    options: ["Hunter-killer missile"]
+  },
+  {
+    id: "multi-melta",
+    name: "Optional multi-melta",
+    defaultOption: "Not equipped",
+    options: ["Multi-melta"]
+  },
+  {
+    id: "storm-bolter",
+    name: "Optional storm bolter",
+    defaultOption: "Not equipped",
+    options: ["Storm bolter"]
+  }
+  ],
+  land_speeder: [
+  {
+    id: "heavy-weapon",
+    name: "Heavy weapon",
+    defaultOption: "Heavy bolter",
+    options: ["Multi-melta"]
+  }
+  ],
+  storm_hail: [],
+  storm_hammer: [],
+  storm_thunder: [],
+  astraeus: [
+  {
+    id: "paired-main-weapons",
+    name: "Paired main weapons",
+    defaultOption: "2 Astraeus las-rippers",
+    options: ["2 plasma eradicators"]
+  },
+  {
+    id: "secondary-weapon",
+    name: "Secondary weapon",
+    defaultOption: "Twin heavy bolter",
+    options: ["Twin lascannon"]
+  },
+  {
+    id: "additional-stubber",
+    name: "Additional stubber",
+    defaultOption: "Not equipped",
+    options: ["Ironhail heavy stubber"]
+  }
+  ],
+  thunderhawk: [
+  {
+    id: "main-weapon",
+    name: "Main weapon",
+    defaultOption: "Thunderhawk heavy cannon",
+    options: ["Turbo-laser destructor"]
+  },
+  {
+    id: "bomb-bay",
+    name: "Bomb-bay weapon",
+    defaultOption: "Thunderhawk cluster bombs",
+    options: ["Hellstrike missile battery"]
+  }
+  ],
+  drop_pod: [
+  {
+    id: "launcher",
+    name: "Launcher",
+    defaultOption: "Storm bolter",
+    options: ["Deathwind launcher"]
+  }
+  ],
+  baal_predator: [
+  {
+    id: "main-weapon",
+    name: "Main weapon",
+    defaultOption: "Twin assault cannon",
+    options: ["Baal flamestorm cannon"]
+  },
+  {
+    id: "sponson-loadout",
+    name: "Sponson loadout",
+    defaultOption: "Not equipped",
+    options: ["2 heavy bolters", "2 heavy flamers"]
+  },
+  {
+    id: "hunter-killer-missile",
+    name: "Optional missile",
+    defaultOption: "Not equipped",
+    options: ["Hunter-killer missile"]
+  },
+  {
+    id: "storm-bolter",
+    name: "Optional storm bolter",
+    defaultOption: "Not equipped",
+    options: ["Storm bolter"]
+  }
+  ],
+  death_company_dreadnought: [
+  {
+    id: "front-weapon",
+    name: "Front weapon",
+    defaultOption: "Storm bolter",
+    options: ["Heavy flamer"]
+  },
+  {
+    id: "meltagun",
+    name: "Meltagun",
+    defaultOption: "Meltagun",
+    options: ["Heavy flamer"]
+  },
+  {
+    id: "melee-weapons",
+    name: "Melee weapons",
+    defaultOption: "Twin Furioso fists",
+    options: ["Blood talons"]
+  },
+  {
+    id: "magna-grapple",
+    name: "Optional grapple",
+    defaultOption: "Not equipped",
+    options: ["Magna-grapple"]
+  }
+  ],
+  land_speeder_vengeance: [
+  {
+    id: "heavy-weapon",
+    name: "Heavy weapon",
+    defaultOption: "Heavy bolter",
+    options: ["Assault cannon"]
+  }
+  ],
+  nephilim_jetfighter: [
+  {
+    id: "main-weapon",
+    name: "Main weapon",
+    defaultOption: "Avenger mega bolter",
+    options: ["Nephilim lascannon"]
+  }
+  ],
+  ravenwing_darkshroud: [
+  {
+    id: "heavy-weapon",
+    name: "Heavy weapon",
+    defaultOption: "Heavy bolter",
+    options: ["Assault cannon"]
+  }
+  ],
+  ravenwing_dark_talon: [],
+  bjorn_fellhanded: [
+  {
+    id: "main-weapon",
+    name: "Main weapon",
+    defaultOption: "Assault cannon",
+    options: ["Heavy plasma cannon", "Helfrost cannon", "Multi-melta", "Twin lascannon"]
+  }
+  ],
+  murderfang: [],
+  venerable_dreadnought_sw: [
+  {
+    id: "full-loadout",
+    name: "Weapon loadout",
+    defaultOption: "Assault cannon; storm bolter; Dreadnought combat weapon",
+    options: [
+      "Helfrost cannon; storm bolter; Dreadnought combat weapon",
+      "Multi-melta; storm bolter; Dreadnought combat weapon",
+      "Plasma cannon; storm bolter; Dreadnought combat weapon",
+      "Twin lascannon; storm bolter; Dreadnought combat weapon",
+      "Assault cannon; missile launcher; close combat weapon",
+      "Helfrost cannon; missile launcher; close combat weapon",
+      "Multi-melta; missile launcher; close combat weapon",
+      "Plasma cannon; missile launcher; close combat weapon",
+      "Twin lascannon; missile launcher; close combat weapon",
+      "Assault cannon; heavy flamer; Dreadnought combat weapon",
+      "Helfrost cannon; heavy flamer; Dreadnought combat weapon",
+      "Multi-melta; heavy flamer; Dreadnought combat weapon",
+      "Plasma cannon; heavy flamer; Dreadnought combat weapon",
+      "Twin lascannon; heavy flamer; Dreadnought combat weapon",
+      "Fenrisian great axe; blizzard shield; storm bolter",
+      "Fenrisian great axe; blizzard shield; heavy flamer"
+    ],
+    loadouts: {
+      "Assault cannon; storm bolter; Dreadnought combat weapon": {
+        ranged: ["Assault cannon", "Storm bolter"],
+        melee: ["Dreadnought combat weapon"]
+      },
+      "Helfrost cannon; storm bolter; Dreadnought combat weapon": {
+        ranged: ["Helfrost cannon", "Storm bolter"],
+        melee: ["Dreadnought combat weapon"]
+      },
+      "Multi-melta; storm bolter; Dreadnought combat weapon": {
+        ranged: ["Multi-melta", "Storm bolter"],
+        melee: ["Dreadnought combat weapon"]
+      },
+      "Plasma cannon; storm bolter; Dreadnought combat weapon": {
+        ranged: ["Plasma cannon", "Storm bolter"],
+        melee: ["Dreadnought combat weapon"]
+      },
+      "Twin lascannon; storm bolter; Dreadnought combat weapon": {
+        ranged: ["Twin lascannon", "Storm bolter"],
+        melee: ["Dreadnought combat weapon"]
+      },
+      "Assault cannon; missile launcher; close combat weapon": {
+        ranged: ["Assault cannon", "Missile launcher"],
+        melee: ["Close combat weapon"]
+      },
+      "Helfrost cannon; missile launcher; close combat weapon": {
+        ranged: ["Helfrost cannon", "Missile launcher"],
+        melee: ["Close combat weapon"]
+      },
+      "Multi-melta; missile launcher; close combat weapon": {
+        ranged: ["Multi-melta", "Missile launcher"],
+        melee: ["Close combat weapon"]
+      },
+      "Plasma cannon; missile launcher; close combat weapon": {
+        ranged: ["Plasma cannon", "Missile launcher"],
+        melee: ["Close combat weapon"]
+      },
+      "Twin lascannon; missile launcher; close combat weapon": {
+        ranged: ["Twin lascannon", "Missile launcher"],
+        melee: ["Close combat weapon"]
+      },
+      "Assault cannon; heavy flamer; Dreadnought combat weapon": {
+        ranged: ["Assault cannon", "Heavy flamer"],
+        melee: ["Dreadnought combat weapon"]
+      },
+      "Helfrost cannon; heavy flamer; Dreadnought combat weapon": {
+        ranged: ["Helfrost cannon", "Heavy flamer"],
+        melee: ["Dreadnought combat weapon"]
+      },
+      "Multi-melta; heavy flamer; Dreadnought combat weapon": {
+        ranged: ["Multi-melta", "Heavy flamer"],
+        melee: ["Dreadnought combat weapon"]
+      },
+      "Plasma cannon; heavy flamer; Dreadnought combat weapon": {
+        ranged: ["Plasma cannon", "Heavy flamer"],
+        melee: ["Dreadnought combat weapon"]
+      },
+      "Twin lascannon; heavy flamer; Dreadnought combat weapon": {
+        ranged: ["Twin lascannon", "Heavy flamer"],
+        melee: ["Dreadnought combat weapon"]
+      },
+      "Fenrisian great axe; blizzard shield; storm bolter": {
+        ranged: ["Storm bolter"],
+        melee: ["Fenrisian great axe"],
+        other: ["Blizzard shield"]
+      },
+      "Fenrisian great axe; blizzard shield; heavy flamer": {
+        ranged: ["Heavy flamer"],
+        melee: ["Fenrisian great axe"],
+        other: ["Blizzard shield"]
+      }
+    }
+  }
+  ],
+  wulfen_dreadnought: [
+  {
+    id: "full-loadout",
+    name: "Weapon loadout",
+    defaultOption: "Storm bolter; Fenrisian great axe; great wolf claw",
+    options: [
+      "Heavy flamer; Fenrisian great axe; great wolf claw",
+      "Storm bolter; great wolf claw; blizzard shield",
+      "Storm bolter; Fenrisian great axe; blizzard shield",
+      "Heavy flamer; great wolf claw; blizzard shield",
+      "Heavy flamer; Fenrisian great axe; blizzard shield"
+    ],
+    loadouts: {
+      "Storm bolter; Fenrisian great axe; great wolf claw": {
+        ranged: ["Storm bolter"],
+        melee: ["Fenrisian great axe", "Great wolf claw"]
+      },
+      "Heavy flamer; Fenrisian great axe; great wolf claw": {
+        ranged: ["Heavy flamer"],
+        melee: ["Fenrisian great axe", "Great wolf claw"]
+      },
+      "Storm bolter; great wolf claw; blizzard shield": {
+        ranged: ["Storm bolter"],
+        melee: ["Great wolf claw"],
+        other: ["Blizzard shield"]
+      },
+      "Storm bolter; Fenrisian great axe; blizzard shield": {
+        ranged: ["Storm bolter"],
+        melee: ["Fenrisian great axe"],
+        other: ["Blizzard shield"]
+      },
+      "Heavy flamer; great wolf claw; blizzard shield": {
+        ranged: ["Heavy flamer"],
+        melee: ["Great wolf claw"],
+        other: ["Blizzard shield"]
+      },
+      "Heavy flamer; Fenrisian great axe; blizzard shield": {
+        ranged: ["Heavy flamer"],
+        melee: ["Fenrisian great axe"],
+        other: ["Blizzard shield"]
+      }
+    }
+  }
+  ]
+};
+
+Object.assign(unitWargearOptions, vehicleWargearOptions);
+
+function createLeaderWargearProfile(ranged = [], melee = [], other = []) {
+  return { ranged, melee, other };
+}
+
+function createLeaderWargearGroup(id, name, defaultOption, loadouts, replaces = [], extra = {}) {
+  return Object.assign({
+    id,
+    name,
+    defaultOption,
+    options: Object.keys(loadouts).filter(option => option !== defaultOption),
+    loadouts,
+    replaces
+  }, extra);
+}
+
+const leaderWargearOptions = {
+  cap: [
+    createLeaderWargearGroup(
+      "leader-cap-loadout",
+      "Weapon loadout",
+      "Bolt pistol + Master-crafted bolter + Close combat weapon",
+      {
+        "Bolt pistol + Master-crafted bolter + Close combat weapon": createLeaderWargearProfile(
+          ["bolt pistol", "master-crafted bolter"], ["close combat weapon"]
+        ),
+        "Heavy bolt pistol + Power fist": createLeaderWargearProfile(
+          ["Heavy bolt pistol"], ["Power fist"]
+        ),
+        "Heavy bolt pistol + Master-crafted power weapon": createLeaderWargearProfile(
+          ["Heavy bolt pistol"], ["Master-crafted power weapon"]
+        ),
+        "Neo-volkite pistol + Power fist": createLeaderWargearProfile(
+          ["Neo-volkite pistol"], ["Power fist"]
+        ),
+        "Neo-volkite pistol + Master-crafted power weapon": createLeaderWargearProfile(
+          ["Neo-volkite pistol"], ["Master-crafted power weapon"]
+        ),
+        "Plasma pistol + Power fist": createLeaderWargearProfile(
+          ["Plasma pistol"], ["Power fist"]
+        ),
+        "Plasma pistol + Master-crafted power weapon": createLeaderWargearProfile(
+          ["Plasma pistol"], ["Master-crafted power weapon"]
+        ),
+        "Heavy bolt pistol + Master-crafted power weapon + Relic shield": createLeaderWargearProfile(
+          ["Heavy bolt pistol"], ["Master-crafted power weapon"], ["Relic shield"]
+        ),
+        "Bolt pistol + Master-crafted bolter + Master-crafted power weapon": createLeaderWargearProfile(
+          ["bolt pistol", "master-crafted bolter"], ["Master-crafted power weapon"]
+        ),
+        "Bolt pistol + Master-crafted bolter + Power fist": createLeaderWargearProfile(
+          ["bolt pistol", "master-crafted bolter"], ["Power fist"]
+        )
+      },
+      ["bolt pistol", "master-crafted bolter", "close combat weapon"]
+    )
+  ],
+  cap_gravis: [
+    createLeaderWargearGroup(
+      "leader-cap-gravis-loadout",
+      "Weapon loadout",
+      "Master-crafted heavy bolt rifle + Master-crafted power weapon",
+      {
+        "Master-crafted heavy bolt rifle + Master-crafted power weapon": createLeaderWargearProfile(
+          ["master-crafted heavy bolt rifle"], ["master-crafted power weapon"]
+        ),
+        "Boltstorm gauntlet + Power fist + Relic chainsword": createLeaderWargearProfile(
+          ["Boltstorm gauntlet"], ["Power fist", "Relic chainsword"]
+        ),
+        "Boltstorm gauntlet + Power fist + Relic blade": createLeaderWargearProfile(
+          ["Boltstorm gauntlet"], ["Power fist", "Relic blade"]
+        ),
+        "Boltstorm gauntlet + Power fist + Relic fist": createLeaderWargearProfile(
+          ["Boltstorm gauntlet"], ["Power fist", "Relic fist"]
+        )
+      },
+      ["master-crafted heavy bolt rifle", "master-crafted power weapon"]
+    )
+  ],
+  cap_term: [
+    createLeaderWargearGroup(
+      "leader-cap-term-ranged",
+      "Storm bolter",
+      "Storm bolter",
+      {
+        "Storm bolter": createLeaderWargearProfile(["storm bolter"]),
+        "Combi-weapon": createLeaderWargearProfile(["Combi-weapon"])
+      },
+      ["storm bolter"]
+    ),
+    createLeaderWargearGroup(
+      "leader-cap-term-melee",
+      "Relic weapon",
+      "Relic weapon",
+      {
+        "Relic weapon": createLeaderWargearProfile([], ["relic weapon"]),
+        "Relic fist": createLeaderWargearProfile([], ["Relic fist"])
+      },
+      ["relic weapon"]
+    )
+  ],
+  cap_jp: [
+    createLeaderWargearGroup(
+      "leader-cap-jp-loadout",
+      "Weapon loadout",
+      "Heavy bolt pistol + Astartes chainsword",
+      {
+        "Heavy bolt pistol + Astartes chainsword": createLeaderWargearProfile(
+          ["heavy bolt pistol"], ["Astartes chainsword"]
+        ),
+        "Plasma pistol + Astartes chainsword": createLeaderWargearProfile(
+          ["Plasma pistol"], ["Astartes chainsword"]
+        ),
+        "Hand flamer + Astartes chainsword": createLeaderWargearProfile(
+          ["Hand flamer"], ["Astartes chainsword"]
+        ),
+        "Heavy bolt pistol + Power fist": createLeaderWargearProfile(
+          ["heavy bolt pistol"], ["Power fist"]
+        ),
+        "Heavy bolt pistol + Relic weapon": createLeaderWargearProfile(
+          ["heavy bolt pistol"], ["Relic weapon"]
+        ),
+        "Plasma pistol + Power fist": createLeaderWargearProfile(
+          ["Plasma pistol"], ["Power fist"]
+        ),
+        "Plasma pistol + Relic weapon": createLeaderWargearProfile(
+          ["Plasma pistol"], ["Relic weapon"]
+        ),
+        "Hand flamer + Power fist": createLeaderWargearProfile(
+          ["Hand flamer"], ["Power fist"]
+        ),
+        "Hand flamer + Relic weapon": createLeaderWargearProfile(
+          ["Hand flamer"], ["Relic weapon"]
+        ),
+        "Thunder hammer + Relic shield": createLeaderWargearProfile(
+          [], ["Thunder hammer"], ["Relic shield"]
+        ),
+        "Heavy bolt pistol + Astartes chainsword + Relic shield": createLeaderWargearProfile(
+          ["heavy bolt pistol"], ["Astartes chainsword"], ["Relic shield"]
+        )
+      },
+      ["heavy bolt pistol", "Astartes chainsword"]
+    )
+  ],
+  cap_bike: [
+    createLeaderWargearGroup(
+      "leader-cap-bike-pistol",
+      "Bolt pistol",
+      "Bolt pistol",
+      {
+        "Bolt pistol": createLeaderWargearProfile(["bolt pistol"]),
+        "Combi-weapon": createLeaderWargearProfile(["Combi-weapon"]),
+        "Hand flamer": createLeaderWargearProfile(["Hand flamer"]),
+        "Inferno pistol": createLeaderWargearProfile(["Inferno pistol"]),
+        "Master-crafted boltgun": createLeaderWargearProfile(["Master-crafted boltgun"]),
+        "Plasma pistol": createLeaderWargearProfile(["Plasma pistol"]),
+        "Storm bolter": createLeaderWargearProfile(["Storm bolter"]),
+        "Relic shield": createLeaderWargearProfile([], [], ["Relic shield"]),
+        "Relic weapon": createLeaderWargearProfile([], ["Relic weapon"]),
+        "Power fist": createLeaderWargearProfile([], ["Power fist"]),
+        "Thunder hammer": createLeaderWargearProfile([], ["Thunder hammer"])
+      },
+      ["bolt pistol"],
+      { exclusiveWith: ["leader-cap-bike-paired"], rule: "A maximum of one relic shield is allowed." }
+    ),
+    createLeaderWargearGroup(
+      "leader-cap-bike-melee",
+      "Astartes chainsword",
+      "Astartes chainsword",
+      {
+        "Astartes chainsword": createLeaderWargearProfile([], ["Astartes chainsword"]),
+        "Close combat weapon + Relic shield": createLeaderWargearProfile(
+          [], ["Close combat weapon"], ["Relic shield"]
+        ),
+        "Power fist": createLeaderWargearProfile([], ["Power fist"]),
+        "Relic weapon": createLeaderWargearProfile([], ["Relic weapon"])
+      },
+      ["Astartes chainsword"],
+      { exclusiveWith: ["leader-cap-bike-paired"], rule: "A maximum of one relic shield is allowed." }
+    ),
+    createLeaderWargearGroup(
+      "leader-cap-bike-paired",
+      "Paired weapons",
+      "No paired replacement",
+      {
+        "No paired replacement": createLeaderWargearProfile(),
+        "Twin lightning claws": createLeaderWargearProfile([], ["Twin lightning claws"])
+      },
+      ["bolt pistol", "Astartes chainsword"],
+      { exclusiveWith: ["leader-cap-bike-pistol", "leader-cap-bike-melee"] }
+    )
+  ],
+  chap_jp: [
+    createLeaderWargearGroup(
+      "leader-chap-jp-pistol",
+      "Bolt pistol",
+      "Bolt pistol",
+      {
+        "Bolt pistol": createLeaderWargearProfile(["bolt pistol"]),
+        "Boltgun": createLeaderWargearProfile(["Boltgun"]),
+        "Combi-weapon": createLeaderWargearProfile(["Combi-weapon"]),
+        "Grav-pistol": createLeaderWargearProfile(["Grav-pistol"]),
+        "Hand flamer": createLeaderWargearProfile(["Hand flamer"]),
+        "Inferno pistol": createLeaderWargearProfile(["Inferno pistol"]),
+        "Plasma pistol": createLeaderWargearProfile(["Plasma pistol"]),
+        "Storm bolter": createLeaderWargearProfile(["Storm bolter"]),
+        "Power fist": createLeaderWargearProfile([], ["Power fist"])
+      },
+      ["bolt pistol"]
+    )
+  ],
+  chap_term: [
+    createLeaderWargearGroup(
+      "leader-chap-term-ranged",
+      "Storm bolter",
+      "Storm bolter",
+      {
+        "Storm bolter": createLeaderWargearProfile(["storm bolter"]),
+        "Relic shield": createLeaderWargearProfile([], [], ["Relic shield"])
+      },
+      ["storm bolter"]
+    )
+  ],
+  libr_term: [
+    createLeaderWargearGroup(
+      "leader-libr-term-extra",
+      "Additional ranged weapon",
+      "None",
+      {
+        "None": createLeaderWargearProfile(),
+        "Combi-weapon": createLeaderWargearProfile(["Combi-weapon"]),
+        "Storm bolter": createLeaderWargearProfile(["Storm bolter"])
+      }
+    )
+  ],
+  lieutenant: [
+    createLeaderWargearGroup(
+      "leader-lieutenant-bolter",
+      "Master-crafted bolter",
+      "Master-crafted bolter",
+      {
+        "Master-crafted bolter": createLeaderWargearProfile(["master-crafted bolter"]),
+        "Plasma pistol": createLeaderWargearProfile(["Plasma pistol"]),
+        "Master-crafted power weapon": createLeaderWargearProfile([], ["Master-crafted power weapon"]),
+        "Power fist": createLeaderWargearProfile([], ["Power fist"])
+      },
+      ["master-crafted bolter"],
+      { exclusiveWith: ["leader-lieutenant-special"] }
+    ),
+    createLeaderWargearGroup(
+      "leader-lieutenant-pistol",
+      "Bolt pistol",
+      "Bolt pistol",
+      {
+        "Bolt pistol": createLeaderWargearProfile(["bolt pistol"]),
+        "Heavy bolt pistol": createLeaderWargearProfile(["Heavy bolt pistol"])
+      },
+      ["bolt pistol"],
+      { exclusiveWith: ["leader-lieutenant-special"] }
+    ),
+    createLeaderWargearGroup(
+      "leader-lieutenant-melee",
+      "Close combat weapon",
+      "Close combat weapon",
+      {
+        "Close combat weapon": createLeaderWargearProfile([], ["close combat weapon"]),
+        "Master-crafted power weapon": createLeaderWargearProfile([], ["Master-crafted power weapon"]),
+        "Power fist": createLeaderWargearProfile([], ["Power fist"])
+      },
+      ["close combat weapon"],
+      { exclusiveWith: ["leader-lieutenant-special"] }
+    ),
+    createLeaderWargearGroup(
+      "leader-lieutenant-special",
+      "Special loadout",
+      "No special loadout",
+      {
+        "No special loadout": createLeaderWargearProfile(),
+        "Neo-volkite pistol + Master-crafted power weapon + Storm shield": createLeaderWargearProfile(
+          ["Neo-volkite pistol"], ["Master-crafted power weapon"], ["Storm shield"]
+        )
+      },
+      ["bolt pistol", "master-crafted bolter", "close combat weapon"],
+      { exclusiveWith: ["leader-lieutenant-bolter", "leader-lieutenant-pistol", "leader-lieutenant-melee"] }
+    )
+  ],
+  ancient_term: [
+    createLeaderWargearGroup(
+      "leader-ancient-term-loadout",
+      "Weapon loadout",
+      "Storm bolter + Power fist",
+      {
+        "Storm bolter + Power fist": createLeaderWargearProfile(["storm bolter"], ["power fist"]),
+        "Storm bolter + Chainfist": createLeaderWargearProfile(["storm bolter"], ["Chainfist"]),
+        "Storm bolter + Close combat weapon": createLeaderWargearProfile(
+          ["storm bolter"], ["Close combat weapon"]
+        ),
+        "Storm bolter + Power weapon": createLeaderWargearProfile(["storm bolter"], ["Power weapon"]),
+        "Storm bolter + Thunder hammer": createLeaderWargearProfile(["storm bolter"], ["Thunder hammer"]),
+        "Twin lightning claws": createLeaderWargearProfile([], ["Twin lightning claws"]),
+        "Thunder hammer + Terminator storm shield": createLeaderWargearProfile(
+          [], ["Thunder hammer"], ["Terminator storm shield"]
+        )
+      },
+      ["storm bolter", "power fist"]
+    )
+  ],
+  ancient: [
+    createLeaderWargearGroup(
+      "leader-ancient-rifle-melee",
+      "Bolt rifle + Close combat weapon",
+      "Bolt rifle + Close combat weapon",
+      {
+        "Bolt rifle + Close combat weapon": createLeaderWargearProfile(
+          ["bolt rifle"], ["close combat weapon"]
+        ),
+        "Power weapon": createLeaderWargearProfile([], ["Power weapon"])
+      },
+      ["bolt rifle", "close combat weapon"]
+    )
+  ],
+  death_company_captain: [
+    createLeaderWargearGroup(
+      "leader-dc-captain-pistol",
+      "Heavy bolt pistol",
+      "Heavy bolt pistol",
+      {
+        "Heavy bolt pistol": createLeaderWargearProfile(["heavy bolt pistol"]),
+        "Inferno pistol": createLeaderWargearProfile(["Inferno pistol"])
+      },
+      ["heavy bolt pistol"]
+    ),
+    createLeaderWargearGroup(
+      "leader-dc-captain-melee",
+      "Master-crafted chainsword",
+      "Master-crafted chainsword",
+      {
+        "Master-crafted chainsword": createLeaderWargearProfile([], ["master-crafted chainsword"]),
+        "Relic weapon": createLeaderWargearProfile([], ["Relic weapon"]),
+        "Power fist": createLeaderWargearProfile([], ["Power fist"])
+      },
+      ["master-crafted chainsword"]
+    )
+  ],
+  death_company_captain_jp: [
+    createLeaderWargearGroup(
+      "leader-dc-captain-jp-pistol",
+      "Heavy bolt pistol",
+      "Heavy bolt pistol",
+      {
+        "Heavy bolt pistol": createLeaderWargearProfile(["heavy bolt pistol"]),
+        "Plasma pistol": createLeaderWargearProfile(["Plasma pistol"]),
+        "Hand flamer": createLeaderWargearProfile(["Hand flamer"])
+      },
+      ["heavy bolt pistol"]
+    ),
+    createLeaderWargearGroup(
+      "leader-dc-captain-jp-melee",
+      "Astartes chainsword",
+      "Astartes chainsword",
+      {
+        "Astartes chainsword": createLeaderWargearProfile([], ["Astartes chainsword"]),
+        "Relic weapon": createLeaderWargearProfile([], ["Relic weapon"]),
+        "Power fist": createLeaderWargearProfile([], ["Power fist"])
+      },
+      ["Astartes chainsword"]
+    )
+  ],
+  wolf_guard_battle_leader: [
+    createLeaderWargearGroup(
+      "leader-wolf-battle-leader-melee",
+      "Master-crafted power weapon",
+      "Master-crafted power weapon",
+      {
+        "Master-crafted power weapon": createLeaderWargearProfile([], ["master-crafted power weapon"]),
+        "Thunder hammer": createLeaderWargearProfile([], ["Thunder hammer"])
+      },
+      ["master-crafted power weapon"]
+    ),
+    createLeaderWargearGroup(
+      "leader-wolf-battle-leader-shield",
+      "Storm shield",
+      "Storm shield",
+      {
+        "Storm shield": createLeaderWargearProfile([], [], ["storm shield"]),
+        "Master-crafted bolt carbine": createLeaderWargearProfile(["Master-crafted bolt carbine"]),
+        "Master-crafted heavy bolt pistol": createLeaderWargearProfile(["Master-crafted heavy bolt pistol"]),
+        "Plasma pistol": createLeaderWargearProfile(["Plasma pistol"])
+      },
+      ["storm shield"]
+    )
+  ],
+  marshal: [
+    createLeaderWargearGroup(
+      "leader-marshal-pistol",
+      "Plasma pistol",
+      "Plasma pistol",
+      {
+        "Plasma pistol": createLeaderWargearProfile(["plasma pistol"]),
+        "Combi-weapon": createLeaderWargearProfile(["Combi-weapon"])
+      },
+      ["plasma pistol"]
+    )
+  ],
+  execrator: [
+    createLeaderWargearGroup(
+      "leader-execrator-loadout",
+      "Wargear loadout",
+      "Absolvor bolt pistol + Crozius arcanum",
+      {
+        "Absolvor bolt pistol + Crozius arcanum": createLeaderWargearProfile(
+          ["absolvor bolt pistol"], ["crozius arcanum"]
+        ),
+        "Pyre pistol + Crozius arcanum": createLeaderWargearProfile(
+          ["Pyre pistol"], ["crozius arcanum"]
+        ),
+        "Absolvor bolt pistol + Crozius arcanum + Master-crafted power weapon": createLeaderWargearProfile(
+          ["absolvor bolt pistol"], ["crozius arcanum", "Master-crafted power weapon"]
+        )
+      },
+      ["absolvor bolt pistol", "crozius arcanum"]
+    )
+  ]
+};
+
+Object.assign(unitWargearOptions, leaderWargearOptions);
+
+const leaderWargearInventory = {
+  calgar: { ranged: ["Gauntlets of Ultramar"], melee: ["Gauntlets of Ultramar"], other: [] },
+  captain_titus: { ranged: ["bolt pistol", "master-crafted bolter"], melee: ["master-crafted chainsword"], other: [] },
+  uriel_ventris: { ranged: ["bolt pistol", "Invictus"], melee: ["Sword of Idaeus"], other: [] },
+  cap: { ranged: ["bolt pistol", "master-crafted bolter"], melee: ["close combat weapon"], other: [] },
+  cap_gravis: { ranged: ["master-crafted heavy bolt rifle"], melee: ["master-crafted power weapon"], other: [] },
+  cap_phobos: { ranged: ["bolt pistol", "instigator bolt carbine"], melee: ["combat knife"], other: [] },
+  cap_term: { ranged: ["storm bolter"], melee: ["relic weapon"], other: [] },
+  cap_jp: { ranged: ["heavy bolt pistol"], melee: ["Astartes chainsword"], other: [] },
+  cap_bike: { ranged: ["bolt pistol", "twin boltgun"], melee: ["Astartes chainsword"], other: [], maxGearCounts: { "relic shield": 1 } },
+  chaplain: { ranged: ["absolvor bolt pistol"], melee: ["crozius arcanum"], other: [] },
+  chap_term: { ranged: ["storm bolter"], melee: ["crozius arcanum"], other: [] },
+  chap_bike: { ranged: ["absolvor bolt pistol", "twin bolt rifle"], melee: ["crozius arcanum"], other: [] },
+  chap_jp: { ranged: ["bolt pistol"], melee: ["crozius arcanum"], other: [] },
+  librarian: { ranged: ["bolt pistol", "Smite"], melee: ["force weapon"], other: [] },
+  libr_ph: { ranged: ["bolt pistol", "Smite"], melee: ["force weapon"], other: [] },
+  libr_term: { ranged: ["Smite"], melee: ["force weapon"], other: [] },
+  lieutenant: { ranged: ["bolt pistol", "master-crafted bolter"], melee: ["close combat weapon"], other: [] },
+  lieut_ph: { ranged: ["bolt pistol", "master-crafted scoped bolt carbine"], melee: ["paired combat blades"], other: [] },
+  apoth: { ranged: ["absolvor bolt pistol", "reductor pistol"], melee: ["close combat weapon"], other: [] },
+  apoth_bi: { ranged: ["absolvor bolt pistol"], melee: ["close combat weapon"], other: [] },
+  ancient_term: { ranged: ["storm bolter"], melee: ["power fist"], other: [] },
+  ancient: { ranged: ["bolt pistol", "bolt rifle"], melee: ["close combat weapon"], other: [] },
+  bladeguard_ancient: { ranged: ["heavy bolt pistol"], melee: ["close combat weapon"], other: [] },
+  techmarine: { ranged: ["forge bolter", "grav-pistol"], melee: ["Omnissian power axe", "servo-arm"], other: [] },
+  judiciar: { ranged: ["absolvor bolt pistol"], melee: ["executioner relic blade"], other: [] },
+  iron_father_feirros: { ranged: ["bolt pistol", "Gorgon\u2019s Wrath"], melee: ["Harrowhand", "Medusan manipuli"], other: [] },
+  tigris: { ranged: ["bolt pistol", "Storm of the Emperor\u2019s Wrath"], melee: ["Rod of Tigurius"], other: [] },
+  lysander: { ranged: [], melee: ["Fist of Dorn"], other: [] },
+  tor_garadon: { ranged: ["artificer grav-gun"], melee: ["Hand of Defiance"], other: [] },
+  caanok_var: { ranged: ["storm bolter"], melee: ["Axiom"], other: [] },
+  adrax_agatone: { ranged: ["Drakkis"], melee: ["Malleus Noctum"], other: [] },
+  vulkan_hestan: { ranged: ["bolt pistol", "Gauntlet of the Forge"], melee: ["Spear of Vulkan"], other: [] },
+  kayvaan_shrike: { ranged: ["Blackout"], melee: ["the Raven\u2019s Talons"], other: [] },
+  cato_sicarius: { ranged: ["artisan plasma pistol"], melee: ["Talassarian tempest blade"], other: [] },
+  suboden_khan: { ranged: ["heavy bolt pistol", "onslaught gatling cannon"], melee: ["Stormtooth", "power sword"], other: [] },
+  watch_master: { ranged: ["vigil spear"], melee: [], other: [] },
+  watch_captain_artemis: { ranged: ["Hellfire Extremis"], melee: ["master-crafted power weapon"], other: [] },
+  astorath: { ranged: [], melee: ["the Executioner\u2019s Axe"], other: [] },
+  commander_dante: { ranged: ["Perdition"], melee: ["the Axe Mortalis"], other: [] },
+  death_company_captain: { ranged: ["heavy bolt pistol"], melee: ["master-crafted chainsword"], other: [] },
+  death_company_captain_jp: { ranged: ["heavy bolt pistol"], melee: ["Astartes chainsword"], other: [] },
+  lemartes: { ranged: ["absolvor bolt pistol"], melee: ["the Blood Crozius"], other: [] },
+  sanguinary_priest: { ranged: ["absolvor bolt pistol"], melee: ["Astartes chainsword"], other: [] },
+  asmodai: { ranged: ["heavy bolt pistol"], melee: ["crozius arcanum and power weapon"], other: [] },
+  azrael: { ranged: ["Lion\u2019s Wrath"], melee: ["the Sword of Secrets"], other: ["the Lion Helm"] },
+  belial: { ranged: ["master-crafted storm bolter"], melee: ["the Sword of Silence"], other: [] },
+  lazarus: { ranged: ["bolt pistol"], melee: ["Enmity\u2019s Edge"], other: [] },
+  sammael: { ranged: ["bolt pistol", "master-crafted plasma cannon", "twin storm bolter"], melee: ["the Raven Sword"], other: [] },
+  crusade_ancient: { ranged: ["bolt pistol"], melee: ["master-crafted power weapon"], other: [] },
+  chaplain_grimaldus: { ranged: ["plasma pistol"], melee: ["artificer crozius", "close combat weapon"], other: [] },
+  emperors_champion: { ranged: ["bolt pistol"], melee: ["Black Sword"], other: [] },
+  execrator: { ranged: ["absolvor bolt pistol"], melee: ["crozius arcanum"], other: [] },
+  helbrecht: { ranged: ["Ferocity"], melee: ["Sword of the High Marshals"], other: [] },
+  marshal: { ranged: ["plasma pistol"], melee: ["master-crafted power weapon"], other: [] },
+  arjac_rockfist: { ranged: ["Foehammer"], melee: ["Foehammer"], other: [] },
+  iron_priest: { ranged: ["helfrost pistol"], melee: ["tempest hammer and servo-arm"], other: [] },
+  logan_grimnar: { ranged: ["storm bolter"], melee: ["Axe Morkai", "Tyrnak and Fenrir"], other: [] },
+  njal_stormcaller: { ranged: ["bolt pistol", "Living Lightning"], melee: ["Staff of the Stormcaller"], other: [] },
+  ragnar_blackmane: { ranged: ["bolt pistol"], melee: ["Frostfang"], other: [] },
+  ulrik_slayer: { ranged: ["plasma pistol"], melee: ["artificer crozius arcanum"], other: [] },
+  wolf_guard_battle_leader: { ranged: [], melee: ["master-crafted power weapon"], other: ["storm shield"] },
+  wolf_priest: { ranged: ["absolvor bolt pistol"], melee: ["crozius arcanum"], other: [] }
+};
+
+const vehicleWargearInventory = {
+  ball_dr: {
+  ranged: ["Ballistus missile launcher", "Ballistus lascannon", "Twin storm bolter"],
+  melee: ["Armoured feet"]
+  },
+  red_dr: {
+  ranged: [
+    { groupId: "primary-weapon" },
+    { groupId: "secondary-weapon" },
+    { groupId: "grenade-launchers" },
+    { groupId: "icarus-rocket-pod" }
+  ],
+  melee: ["Redemptor fist"]
+  },
+  brutalis: {
+  ranged: [
+    { groupId: "ranged-weapon" },
+    "Twin Icarus ironhail heavy stubber"
+  ],
+  loadoutGroup: "melee-loadout"
+  },
+  invictor: {
+  ranged: [
+    "Fragstorm grenade launcher",
+    "Heavy bolter",
+    { groupId: "main-weapon" },
+    "Twin ironhail heavy stubber"
+  ],
+  melee: ["Invictor fist"]
+  },
+  firestrike: {
+  ranged: [{ groupId: "turret-1" }, { groupId: "turret-2" }],
+  melee: ["Close combat weapon"]
+  },
+  glad_lancer: {
+  ranged: [
+    "Lancer laser destroyer",
+    { groupId: "paired-secondary-weapons" },
+    { groupId: "stubber" },
+    { groupId: "rocket-pod" }
+  ],
+  melee: ["Armoured hull"]
+  },
+  glad_reaper: {
+  ranged: [
+    "2 tempest bolters",
+    "Twin heavy onslaught gatling cannon",
+    { groupId: "stubber" },
+    { groupId: "rocket-pod" }
+  ],
+  melee: ["Armoured hull"]
+  },
+  glad_valiant: {
+  ranged: [
+    "2 multi-meltas",
+    "Twin las-talon",
+    { groupId: "stubber" },
+    { groupId: "rocket-pod" }
+  ],
+  melee: ["Armoured hull"]
+  },
+  invader_atv: {
+  ranged: [
+    "Heavy bolt pistol",
+    "Twin bolt rifle",
+    { groupId: "main-weapon" }
+  ],
+  melee: ["Close combat weapon"]
+  },
+  repulsor: {
+  ranged: [
+    { groupId: "main-weapon" },
+    "Hunter-slayer missile",
+    "Repulsor defensive array",
+    { groupId: "secondary-weapon" }
+  ],
+  melee: ["Armoured hull"]
+  },
+  impulsor: {
+  ranged: [
+    { groupId: "paired-secondary-weapons" },
+    { groupId: "stubber" }
+  ],
+  melee: ["Armoured hull"],
+  other: [{ groupId: "top-mounted-system" }]
+  },
+  rep_ex: {
+  ranged: [
+    { groupId: "main-weapon" },
+    "Repulsor Executioner defensive array",
+    "Twin heavy bolter",
+    "Twin Icarus ironhail heavy stubber",
+    { groupId: "stubber" },
+    { groupId: "rocket-pod" }
+  ],
+  melee: ["Armoured hull"]
+  },
+  rhino: {
+  ranged: [
+    "Storm bolter",
+    { groupId: "hunter-killer-missile" }
+  ],
+  melee: ["Armoured tracks"]
+  },
+  land_raider: {
+  ranged: [
+    "Twin heavy bolter",
+    "2 godhammer lascannons",
+    { groupId: "hunter-killer-missile" },
+    { groupId: "multi-melta" },
+    { groupId: "storm-bolter" }
+  ],
+  melee: ["Armoured tracks"]
+  },
+  land_raider_crusader: {
+  ranged: [
+    "2 hurricane bolters",
+    "Twin assault cannon",
+    { groupId: "hunter-killer-missile" },
+    { groupId: "multi-melta" },
+    { groupId: "storm-bolter" }
+  ],
+  melee: ["Armoured tracks"]
+  },
+  land_raider_redeemer: {
+  ranged: [
+    "2 flamestorm cannons",
+    "Twin assault cannon",
+    { groupId: "hunter-killer-missile" },
+    { groupId: "multi-melta" },
+    { groupId: "storm-bolter" }
+  ],
+  melee: ["Armoured tracks"]
+  },
+  land_speeder: {
+  ranged: [{ groupId: "heavy-weapon" }],
+  melee: ["Close combat weapon"]
+  },
+  storm_hail: {
+  ranged: [
+    "2 fragstorm grenade launchers",
+    "Onslaught gatling cannon",
+    "Twin ironhail heavy stubber"
+  ],
+  melee: ["Close combat weapon"]
+  },
+  storm_hammer: {
+  ranged: [
+    "Hammerstrike missile launcher",
+    "2 krakstorm grenade launchers",
+    "Melta destroyer"
+  ],
+  melee: ["Close combat weapon"]
+  },
+  storm_thunder: {
+  ranged: [
+    "Stormfury missiles",
+    "Thunderstrike las-talon",
+    "Twin Icarus rocket pod"
+  ],
+  melee: ["Close combat weapon"]
+  },
+  astraeus: {
+  ranged: [
+    { groupId: "paired-main-weapons" },
+    "Ironhail heavy stubber",
+    "Storm bolter",
+    { groupId: "secondary-weapon" },
+    "Twin macro-accelerator cannon",
+    { groupId: "additional-stubber" }
+  ],
+  melee: ["Armoured hull"]
+  },
+  thunderhawk: {
+  ranged: [
+    "2 lascannons",
+    { groupId: "main-weapon" },
+    "4 twin heavy bolters",
+    { groupId: "bomb-bay" }
+  ],
+  melee: ["Armoured hull"]
+  },
+  drop_pod: {
+  ranged: [{ groupId: "launcher" }],
+  melee: []
+  },
+  baal_predator: {
+  ranged: [
+    { groupId: "main-weapon" },
+    { groupId: "sponson-loadout" },
+    { groupId: "hunter-killer-missile" },
+    { groupId: "storm-bolter" }
+  ],
+  melee: ["Armoured tracks"]
+  },
+  death_company_dreadnought: {
+  ranged: [
+    { groupId: "front-weapon" },
+    { groupId: "meltagun" }
+  ],
+  melee: [{ groupId: "melee-weapons" }],
+  other: [{ groupId: "magna-grapple" }]
+  },
+  land_speeder_vengeance: {
+  ranged: [
+    { groupId: "heavy-weapon" },
+    "Plasma storm battery"
+  ],
+  melee: ["Close combat weapon"]
+  },
+  nephilim_jetfighter: {
+  ranged: [
+    { groupId: "main-weapon" },
+    "Blacksword missiles",
+    "Twin heavy bolter"
+  ],
+  melee: ["Armoured hull"]
+  },
+  ravenwing_darkshroud: {
+  ranged: [{ groupId: "heavy-weapon" }],
+  melee: ["Close combat weapon"]
+  },
+  ravenwing_dark_talon: {
+  ranged: ["Rift cannon", "2 hurricane bolters"],
+  melee: ["Armoured hull"]
+  },
+  bjorn_fellhanded: {
+  ranged: [
+    { groupId: "main-weapon" },
+    "Heavy flamer"
+  ],
+  melee: ["Trueclaw"]
+  },
+  murderfang: {
+  ranged: ["Heavy flamer", "Storm bolter"],
+  melee: ["Murderclaws"]
+  },
+  venerable_dreadnought_sw: {
+  loadoutGroup: "full-loadout"
+  },
+  wulfen_dreadnought: {
+  loadoutGroup: "full-loadout"
   }
 };
 
